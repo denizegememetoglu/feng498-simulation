@@ -241,9 +241,14 @@ class TravelDistancePolicy(SlottingPolicy):
         freq = self.picks_by_material
 
         def _sort_key(m):
-            mid = m["material_id"]
-            # Real ZWM92 pick frequency beats consumption proxy when present.
-            return freq.get(mid, m["consumption"])
+            # Real ZWM92 pick frequency when available; a material that never
+            # appears in the dispatch records counts as zero picks. (It used
+            # to fall back to its consumption in units, which put every
+            # unpicked material with a large unit count ahead of the most
+            # picked ones.) Consumption only orders materials with equal picks.
+            if freq:
+                return (freq.get(m["material_id"], 0), m["consumption"])
+            return (m["consumption"], 0)
 
         sorted_mats = sorted(materials, key=_sort_key, reverse=True)
         all_positions = warehouse.get_available_positions()
@@ -287,6 +292,8 @@ class LineAwareSlottingPolicy(SlottingPolicy):
         super().__init__(kardex_materials=kardex_materials)
         self.picks_by_material = picks_by_material or {}
         self.material_to_line = material_to_line or {}
+        self.placed_by_line = 0     # picked materials slotted from their line's kitting point
+        self.placed_centrally = 0   # picked materials slotted from the central point
 
     def _line_origins(self, warehouse) -> dict[str, tuple[float, float]]:
         origins = {}
@@ -299,6 +306,8 @@ class LineAwareSlottingPolicy(SlottingPolicy):
     def assign(self, materials, warehouse):
         materials = self.rack_materials(materials)
         warehouse.clear_assignments()
+        self.placed_by_line = 0
+        self.placed_centrally = 0
 
         origins = self._line_origins(warehouse)
         central = (warehouse.kitting_x, warehouse.kitting_y)
@@ -334,11 +343,16 @@ class LineAwareSlottingPolicy(SlottingPolicy):
         for mat in picked:
             mid = mat["material_id"]
             line = self.material_to_line.get(mid)
-            no_rt, rt = pools.get(line if line in pools else None,
-                                  pools[None])
+            if line not in origins:
+                line = None     # no kitting cell mapped for this line
+            no_rt, rt = pools[line]
             target = self.pop_free(no_rt, warehouse) or self.pop_free(rt, warehouse)
             if target is not None:
                 warehouse.assign_material(mid, target)
+                if line is None:
+                    self.placed_centrally += 1
+                else:
+                    self.placed_by_line += 1
 
         # Reserve stock: upper levels first so prime slots stay free for
         # any remaining picked materials in future replications.

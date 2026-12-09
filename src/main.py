@@ -1,4 +1,5 @@
 import argparse
+import functools
 import hashlib
 import json
 import os
@@ -6,6 +7,7 @@ import shutil
 import statistics
 import subprocess
 import sys
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -35,7 +37,7 @@ def _instantiate_policy(policy_cls, data):
     if policy_cls is LineAwareSlottingPolicy:
         return policy_cls(
             picks_by_material=_load_picks_by_material(),
-            material_to_line=data["material_to_line"],
+            material_to_line=_load_material_lines(),
             kardex_materials=data["kardex_materials"],
         )
     return policy_cls(kardex_materials=data["kardex_materials"])
@@ -56,6 +58,36 @@ def _load_picks_by_material() -> dict[str, int]:
     except (json.JSONDecodeError, OSError):
         return {}
     return {str(k): int(v) for k, v in data.get("picks_by_material", {}).items()}
+
+
+@functools.lru_cache(maxsize=1)
+def _load_material_lines() -> dict[str, str]:
+    """Production line that dispatches each material most often.
+
+    Read from the ZWM92 order cache, whose line names (F400, MCSET, ...) are
+    the ones config/layout.json and the demand driver use. The SAP master's
+    data["material_to_line"] holds MRP-controller descriptions instead; none
+    of them equals a layout line name, so it cannot key the per-line pools of
+    LineAwareSlottingPolicy.
+
+    Empty dict when the cache is missing.
+    """
+    path = config.ZWM92_ORDERS_CACHE
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path) as f:
+            orders = json.load(f)
+    except (json.JSONDecodeError, OSError):
+        return {}
+    counts: dict[str, Counter] = defaultdict(Counter)
+    for order in orders:
+        line = order.get("line")
+        if not line:
+            continue
+        for mid in order.get("distinct_materials") or dict.fromkeys(order.get("items", [])):
+            counts[str(mid)][line] += 1
+    return {mid: by_line.most_common(1)[0][0] for mid, by_line in counts.items()}
 
 
 def _safe_name(name: str) -> str:
@@ -246,8 +278,19 @@ def run_policy(policy_name, policy_cls, data, n_reps=None):
             })
         summary["unplaced_rack_materials"] = len(unplaced)
         rep_summaries.append(summary)
+        print(f"    replication {rep + 1}/{n_reps}: lead {summary['avg_lead_time']:.2f} min",
+              flush=True)
         last_kpi = sim.kpi
         last_warehouse = warehouse
+        if isinstance(policy, LineAwareSlottingPolicy):
+            summary["materials_slotted_by_line"] = policy.placed_by_line
+            summary["materials_slotted_centrally"] = policy.placed_centrally
+            if rep == 0:
+                print(
+                    f"    Line pools: {policy.placed_by_line} materials slotted from "
+                    f"their line's kitting point, {policy.placed_centrally} from the "
+                    "central point"
+                )
         if isinstance(policy, RealBaselinePolicy) and rep == 0:
             print(
                 f"    SAP fidelity: {policy.placed_from_sap} from SAP bin, "
@@ -283,6 +326,7 @@ def _aggregate_summaries(summaries):
         "kardex_utilization",
         "unplaced_rack_materials", "sap_materials_placed", "sap_slots_assigned",
         "kardex_materials_routed", "heuristic_fallback_materials",
+        "materials_slotted_by_line", "materials_slotted_centrally",
     ]
     out = {}
     for k in numeric_keys:

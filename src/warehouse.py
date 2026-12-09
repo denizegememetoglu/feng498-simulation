@@ -487,14 +487,14 @@ class Warehouse:
         candidates = _points_for_sides(sides)
         candidates = self._valid_or_escaped_access_points(candidates, axis)
 
-        fallback_sides = ["west", "east"] if axis == "y" else ["south", "north"]
-        fallback_candidates = self._valid_or_escaped_access_points(_points_for_sides(fallback_sides), axis)
-        for candidate in fallback_candidates:
-            if candidate not in candidates:
-                candidates.append(candidate)
-
+        # The face named by kit_corridor_side / rt_aisle_side is the only one
+        # used when it is reachable. Both faces are tried only when it is not.
+        # (Both used to be offered every time, so the nearer face won and the
+        # declared side had no effect.)
         if not candidates:
-            candidates = fallback_candidates
+            fallback_sides = ["west", "east"] if axis == "y" else ["south", "north"]
+            candidates = self._valid_or_escaped_access_points(
+                _points_for_sides(fallback_sides), axis)
 
         if not candidates:
             # Last resort for validation: use the rack centre so the caller
