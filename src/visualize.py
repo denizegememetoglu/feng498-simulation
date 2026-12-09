@@ -16,24 +16,23 @@ def compare_policies(results, output_dir="output"):
                "#1abc9c", "#e67e22", "#34495e"]
     colors = [palette[i % len(palette)] for i in range(len(names))]
 
-    # 1. Average order prep time
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
     fig.suptitle("Warehouse Simulation: Policy Comparison", fontsize=14, fontweight="bold")
 
-    # Prep time
+    # Kitting lead time (queueing + preparation), the headline KPI
     ax = axes[0, 0]
+    vals = [results[n]["avg_lead_time"] for n in names]
+    ax.bar(names, vals, color=colors)
+    ax.set_ylabel("Minutes")
+    ax.set_title("Avg Kitting Lead Time")
+    ax.tick_params(axis="x", rotation=15)
+
+    # Preparation time (hands-on part of the lead time)
+    ax = axes[0, 1]
     vals = [results[n]["avg_prep_time"] for n in names]
     ax.bar(names, vals, color=colors)
     ax.set_ylabel("Minutes")
     ax.set_title("Avg Order Preparation Time")
-    ax.tick_params(axis="x", rotation=15)
-
-    # Wait time
-    ax = axes[0, 1]
-    vals = [results[n]["avg_wait_time"] for n in names]
-    ax.bar(names, vals, color=colors)
-    ax.set_ylabel("Minutes")
-    ax.set_title("Avg Reach Truck Wait Time")
     ax.tick_params(axis="x", rotation=15)
 
     # Walk distance

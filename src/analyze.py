@@ -12,6 +12,13 @@ For every KPI in METRICS we run:
 3. **95% confidence intervals per policy** (t-distribution, df = N_REPS - 1).
 4. **Pairwise Welch's t-test + Cohen's d** vs. the Heuristic baseline so the
    report has a per-policy "is it better than the random baseline" answer.
+5. **Randomized-block ANOVA and paired t-tests for every pair of policies**
+   (Holm-adjusted), with the replication as the block.
+
+Replication i uses the same seed, and so the same arrivals, for every policy.
+Tests 1, 2 and 4 treat the policies as independent samples; they ignore that
+pairing, which costs power but does not inflate significance. The tests in 5
+use it and are the ones to quote.
 
 ANOVA is the right test for *policy comparison* (continuous KPIs, k>=3
 groups). Chi-square stays in `validate.py` because that's a different
@@ -39,14 +46,16 @@ METRICS = [
     # The four advisor acceptance-criteria KPIs first.
     ("avg_lead_time",          "lower",  "Avg kitting lead time (min/order)"),
     ("avg_total_wait",         "lower",  "Avg waiting time (op+RT queue, min)"),
-    ("reach_truck_utilization","higher", "RT utilization"),
+    # Every policy serves the same arrivals, so a lower utilization means less
+    # reach-truck (or operator) time spent on the same work.
+    ("reach_truck_utilization","lower",  "RT utilization"),
     ("throughput_orders_per_day", "higher", "Throughput (kit-orders/day)"),
     # Supporting metrics.
     ("avg_prep_time",          "lower",  "Avg prep time (min/order)"),
     ("avg_op_queue_wait",      "lower",  "Avg operator-queue wait (min)"),
     ("avg_walk_distance",      "lower",  "Avg walk distance (m/order)"),
     ("total_walk_distance",    "lower",  "Total walk distance (m)"),
-    ("operator_utilization",   "higher", "Operator utilization"),
+    ("operator_utilization",   "lower",  "Operator utilization"),
     ("orders_completed",       "higher", "Orders completed"),
 ]
 
@@ -188,6 +197,81 @@ def _paired_t_vs_baseline(groups: dict[str, list[float]]):
     return out or None
 
 
+def _holm(p_values: list[float]) -> list[float]:
+    """Holm-Bonferroni adjusted p-values, in the order given."""
+    m = len(p_values)
+    adjusted = [0.0] * m
+    running = 0.0
+    for rank, i in enumerate(sorted(range(m), key=lambda i: p_values[i])):
+        running = max(running, (m - rank) * p_values[i])
+        adjusted[i] = min(1.0, running)
+    return adjusted
+
+
+def _paired_t_all_pairs(groups: dict[str, list[float]]):
+    """Paired-by-replication t-test for every pair of policies, with
+    Holm-adjusted p-values within the metric."""
+    names = list(groups)
+    out = []
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            a, b = groups[names[i]], groups[names[j]]
+            n = min(len(a), len(b))
+            if n < 2:
+                continue
+            diffs = [a[k] - b[k] for k in range(n)]
+            if all(d == 0 for d in diffs):
+                continue
+            t, p = stats.ttest_rel(a[:n], b[:n])
+            mean_d, _h, lo, hi = _mean_ci(diffs)
+            out.append({
+                "policy_a": names[i],
+                "policy_b": names[j],
+                "n_pairs": n,
+                "mean_diff": mean_d,
+                "diff_ci95_low": lo,
+                "diff_ci95_high": hi,
+                "t": float(t),
+                "p_value": float(p),
+            })
+    for row, p_adj in zip(out, _holm([row["p_value"] for row in out])):
+        row["p_holm"] = p_adj
+        row["significant_at_0.05"] = bool(p_adj < 0.05)
+    return out or None
+
+
+def _anova_blocked(groups: dict[str, list[float]]):
+    """Randomized-block ANOVA: policies are the treatments, replications the
+    blocks. Needs the same number of replications for every policy."""
+    values = list(groups.values())
+    k = len(values)
+    if k < 2:
+        return None
+    n = len(values[0])
+    if n < 2 or any(len(v) != n for v in values):
+        return None
+    grand = statistics.fmean(x for v in values for x in v)
+    ss_total = sum((x - grand) ** 2 for v in values for x in v)
+    ss_policy = n * sum((statistics.fmean(v) - grand) ** 2 for v in values)
+    ss_block = k * sum(
+        (statistics.fmean(v[b] for v in values) - grand) ** 2 for b in range(n))
+    ss_error = ss_total - ss_policy - ss_block
+    df_policy, df_block = k - 1, n - 1
+    df_error = df_policy * df_block
+    if ss_error <= 0:
+        return None
+    f = (ss_policy / df_policy) / (ss_error / df_error)
+    return {
+        "F": float(f),
+        "p_value": float(stats.f.sf(f, df_policy, df_error)),
+        "df_policy": df_policy,
+        "df_block": df_block,
+        "df_error": df_error,
+        # Share of the variance not due to policy that the replication explains.
+        "block_share": float(ss_block / (ss_block + ss_error)),
+    }
+
+
 def _winner(groups: dict[str, list[float]], direction: str) -> str:
     if not groups:
         return "n/a"
@@ -230,9 +314,11 @@ def analyze(reps: dict) -> dict:
             "winner": _winner(groups, direction),
             "per_policy": per_policy,
             "anova": _anova(glist),
+            "anova_blocked": _anova_blocked(groups),
             "tukey_hsd": _tukey(glist, policies),
             "welch_vs_baseline": _welch_vs_baseline(groups),
             "paired_t_vs_baseline": _paired_t_vs_baseline(groups),
+            "paired_t_all_pairs": _paired_t_all_pairs(groups),
         }
     return report
 
@@ -271,6 +357,13 @@ def write_text_report(report: dict, path: str) -> None:
                 f"\n  ANOVA: F({a['df_between']},{a['df_within']}) = "
                 f"{a['F']:.3f}, p = {a['p_value']:.4f} -> {verdict}"
             )
+        ab = block.get("anova_blocked")
+        if ab:
+            lines.append(
+                f"  Blocked ANOVA (replication as block): F({ab['df_policy']},{ab['df_error']}) = "
+                f"{ab['F']:.3f}, p = {ab['p_value']:.2e}; the replication explains "
+                f"{ab['block_share']:.0%} of the non-policy variance"
+            )
         if block["tukey_hsd"]:
             sig_pairs = [t for t in block["tukey_hsd"] if t["significant_at_0.05"]]
             lines.append(f"\n  Tukey HSD pairs significant at 0.05: {len(sig_pairs)} of "
@@ -299,6 +392,16 @@ def write_text_report(report: dict, path: str) -> None:
                     f"   {marker} {w['policy']:30s}  mean_diff={_fmt(w['mean_diff']):>10s}  "
                     f"95% CI [{_fmt(w['diff_ci95_low'])}, {_fmt(w['diff_ci95_high'])}]  "
                     f"t={_fmt(w['t'])}  p={_fmt(w['p_value'], '.4f')}  (n={w['n_pairs']})"
+                )
+        if block.get("paired_t_all_pairs"):
+            lines.append("\n  Paired t-test, every pair (paired by replication; * uses Holm-adjusted p):")
+            for w in block["paired_t_all_pairs"]:
+                marker = "*" if w["significant_at_0.05"] else " "
+                lines.append(
+                    f"   {marker} {w['policy_a']:28s} vs {w['policy_b']:28s}  "
+                    f"mean_diff={_fmt(w['mean_diff']):>10s}  "
+                    f"95% CI [{_fmt(w['diff_ci95_low'])}, {_fmt(w['diff_ci95_high'])}]  "
+                    f"p={w['p_value']:.2e}  p_holm={w['p_holm']:.2e}"
                 )
         lines.append("")
     if "paired_by_order" in report:
