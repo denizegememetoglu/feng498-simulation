@@ -10,7 +10,7 @@
       "412 storage-bin strings are malformed/non-rack"
     ],
     "pdf_capacity": 3203,
-    "modelled_positions": 3137,
+    "modelled_positions": 3101,
     "preprocess_stats": {
       "materials_with_bin": 3804,
       "materials_with_decoded_bin": 750,
@@ -43,10 +43,10 @@
   "route_model": {
     "status": "WARN",
     "issues_count": 0,
-    "warnings_count": 16,
+    "warnings_count": 14,
     "validation_scope": "sample",
-    "validated_routes": 78,
-    "overlapping_rack_geometry_count": 10,
+    "validated_routes": 82,
+    "overlapping_rack_geometry_count": 1,
     "debug_json": "output/route_debug.json",
     "notes": [
       "Simulation routes use rack bodies + explicit blocked_zones as blockers.",
@@ -153,44 +153,44 @@
       "U"
     ],
     "observed": [
-      178,
-      134,
-      141,
-      223,
-      293,
-      114,
-      576,
-      162,
-      83,
-      114,
-      27
+      248,
+      107,
+      136,
+      260,
+      314,
+      100,
+      526,
+      149,
+      119,
+      50,
+      35
     ],
     "expected": [
-      131.05,
-      84.33,
-      128.12,
-      307.26,
-      676.83,
-      176.92,
-      331.58,
-      150.87,
-      16.56,
-      24.86,
-      16.62
+      130.99,
+      84.29,
+      128.05,
+      307.11,
+      676.5,
+      176.84,
+      331.42,
+      150.8,
+      16.55,
+      24.85,
+      16.61
     ],
-    "chi_square": 1084.239708654134,
-    "p_value": 1.31740426756298e-226,
-    "cramers_v": 0.2303,
+    "chi_square": 1140.219316066378,
+    "p_value": 1.1251132020901211e-238,
+    "cramers_v": 0.2362,
     "dof": 10,
     "cochran_low_cells": [],
     "cochran_warning": null,
     "pooled": null
   },
   "t_test_per_material": {
-    "n_materials_paired": 928,
-    "t_statistic": 8.750644815051809,
-    "p_value": 9.882887311493782e-18,
-    "mean_log_diff": 0.3155085689487276
+    "n_materials_paired": 925,
+    "t_statistic": 8.753654208378537,
+    "p_value": 9.688237831544638e-18,
+    "mean_log_diff": 0.31625204922379724
   },
   "daily_volume_check": {
     "status": "INFO",
@@ -207,8 +207,8 @@
         "n": 20,
         "throughput_mean": 398.4,
         "throughput_ci95": [
-          377.7,
-          419.2
+          377.6,
+          419.1
         ],
         "arrivals_per_day_mean": 400.5,
         "volume_vs_zwm92_rel_err": 0.011
@@ -225,10 +225,10 @@
       },
       "Usage-based ABC": {
         "n": 20,
-        "throughput_mean": 398.5,
+        "throughput_mean": 398.4,
         "throughput_ci95": [
-          377.7,
-          419.3
+          377.6,
+          419.2
         ],
         "arrivals_per_day_mean": 400.5,
         "volume_vs_zwm92_rel_err": 0.011
@@ -237,7 +237,7 @@
         "n": 20,
         "throughput_mean": 398.4,
         "throughput_ci95": [
-          377.6,
+          377.7,
           419.1
         ],
         "arrivals_per_day_mean": 400.5,
@@ -245,10 +245,10 @@
       },
       "Travel-distance Optimized": {
         "n": 20,
-        "throughput_mean": 395.7,
+        "throughput_mean": 396.2,
         "throughput_ci95": [
-          375.8,
-          415.6
+          376.0,
+          416.4
         ],
         "arrivals_per_day_mean": 400.5,
         "volume_vs_zwm92_rel_err": 0.011

@@ -11,6 +11,8 @@
     "Bay-width recomputed from new (axis-swapped) length / PDF bay count.",
     "U and J preserved verbatim from layout.json — their CAD-topology doesn't map cleanly via axis-swap (see _note in each).",
     "Pallet canary: total pallet_count must remain 3203 to keep SAP join stable.",
+    "2026-06-10 FULL TRANSITION: v4 letter placement replaced by the Fable5-verified mapping (see output/fable5_layout/RAPOR.md). E kit side fixed (was pointing at the 320 RT aisle). G levels 9->8. Pre-transition file: config/layout.json.bak_pre_fable5_20260610",
+    "2026-06-10 FULL TRANSITION: v4 letter placement replaced by the Fable5-verified mapping (see output/fable5_layout/RAPOR.md). E kit side fixed (was pointing at the 320 RT aisle). G levels 9->8. Pre-transition file: config/layout.json.bak_pre_fable5_20260610",
     "2026-06-10 FULL TRANSITION: v4 letter placement replaced by the Fable5-verified mapping (see output/fable5_layout/RAPOR.md). E kit side fixed (was pointing at the 320 RT aisle). G levels 9->8. Pre-transition file: config/layout.json.bak_pre_fable5_20260610"
   ],
   "building": {
@@ -43,34 +45,34 @@
     {
       "name": "F400",
       "kitting_point": [
-        23.692,
-        21.91
+        31.292,
+        23.829
       ],
-      "_source": "CAD '(F400)' KITTING cell label (output/dwg_codex_geometry.json) mapped via codex->layout affine fit over rack centroids, x snapped to the kit-corridor safe line between racks F and G. Additive key 2026-06-09; rack geometry untouched."
+      "_source": "CAD line label -> affine -> corridor midline of the Fable5 letter placement (2026-06-10)"
     },
     {
       "name": "SM6-36",
       "kitting_point": [
-        31.72,
-        21.08
+        23.264,
+        25.056
       ],
-      "_source": "CAD '(SM6-Premset)' KITTING cell label, same transform; shared zone with PREMSET."
+      "_source": "CAD line label -> affine -> corridor midline of the Fable5 letter placement (2026-06-10)"
     },
     {
       "name": "PREMSET",
       "kitting_point": [
-        31.72,
-        21.08
+        23.264,
+        25.056
       ],
-      "_source": "CAD '(SM6-Premset)' KITTING cell label, same transform; shared zone with SM6-36."
+      "_source": "CAD line label -> affine -> corridor midline of the Fable5 letter placement (2026-06-10)"
     },
     {
       "name": "MCSET",
       "kitting_point": [
-        44.503,
-        24.0
+        7.49,
+        22.293
       ],
-      "_source": "CAD '(MCset-Aksesuar)' KITTING cell label, same transform."
+      "_source": "CAD line label -> affine -> corridor midline of the Fable5 letter placement (2026-06-10)"
     }
   ],
   "_production_lines_note": "Only lines with an unambiguous CAD kitting-cell label are mapped (76% of ZWM92 picks). OKKEN/PIX/DMK/SEPAM fall back to the central kitting centroid - the CAD labels '(GMH)', '(RI-P7 SD-POLE)', '(Blokset-Fason)' could not be confidently matched to ZWM92 line names; site visit to resolve.",
@@ -233,12 +235,12 @@
         },
         {
           "start": [
-            43.906,
-            33.716
+            45.996,
+            34.234
           ],
           "end": [
-            45.996,
-            34.752
+            43.906,
+            34.234
           ],
           "bays": 1,
           "bay_code_start": 13,
@@ -748,11 +750,11 @@
       "segments": [
         {
           "start": [
-            11.806,
+            11.421,
             -0.319
           ],
           "end": [
-            11.036,
+            11.421,
             0.717
           ],
           "bays": 1,
@@ -791,9 +793,9 @@
               "_source": "WhatsApp 2026-05-11: '8 hariç, 1 yok' = positions 2,3 not 1,2"
             }
           ],
-          "kit_corridor_side": "south",
+          "kit_corridor_side": "north",
           "rt_aisle_side": "north",
-          "_section": "U2-U13 — west vertical leg (COL00); kit = GMH corridor (CAD-west face); U2 = north 200-slot"
+          "_section": "U2-U13 — west vertical leg (COL00); U2 = north 200-slot. GERÇEK kit yüzü GMH koridoru (CAD-batı = sim güney) ama o şerit sim bina kutusunun dışında (y<0) kalıyor; erişim 429cm kuzey koridorundan modellendi (mesafe etkisi ≤ ~2m)"
         },
         {
           "start": [
