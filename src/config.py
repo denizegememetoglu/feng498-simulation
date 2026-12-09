@@ -54,10 +54,11 @@ KARDEX_CAROUSEL_SIGMA = 0.30          # book value — no carousel video
 
 # Reach trucks live in a depot near the receiving area; from there they travel
 # to the pick location. Travel time is now modeled explicitly so RT utilisation
-# is not understated. Depot coords (5,35) are approximate — kitting NW zone at
-# layout.json x=8/y=0 with depot ~3m west; CAD-rebuild deferred (ASSUMPTIONS §22).
-REACH_TRUCK_DEPOT_X = 5.0
-REACH_TRUCK_DEPOT_Y = 35.0
+# is not understated. The depot is not in the drawing; its position is
+# approximate (north of rack A, towards the east end). It was (5, 35) before
+# the layout was put at true scale and moved with the racks (ASSUMPTIONS §28).
+REACH_TRUCK_DEPOT_X = 4.577
+REACH_TRUCK_DEPOT_Y = 38.102
 
 # Manual pick from a non-kit-corridor aisle is possible at the lower levels
 # (operator walks into the RT aisle on foot, no truck) but takes longer than a

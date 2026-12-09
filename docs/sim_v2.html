@@ -636,19 +636,16 @@ const center = {x: (bounds.minX + bounds.maxX) / 2, y: (bounds.minY + bounds.max
 const cadToWorld = (x, y) => new THREE.Vector3((center.x - x) * UNIT, 0, (y - center.y) * UNIT);
 
 // Simulation layout (metres) <-> CAD (cm).
-// config/layout.json was generated from the CAD frame with a fixed affine
-// (scripts/apply_fable5_layout.py):
+// config/layout.json is built from the drawing (scripts/build_layout.py) with
+// a quarter turn at true scale:
 //     sim_x = AX * cad_y + BX        sim_y = CY * cad_x + DY
-// so the way back is exact. An earlier version instead fitted an affine over
-// per-bay anchors, assuming every rack numbers its bays in the same direction;
-// B, C, E and H do not, and the fit squeezed the whole animation into a strip
-// a few metres wide.
-const SIM_FROM_CAD = {AX: -0.010998, BX: 53.5266, CY: 0.009868, DY: -17.4013};
+// so the way back is exact.
+const SIM_FROM_CAD = {AX: -0.01, BX: 48.70, CY: 0.01, DY: -15.00};
 const simToCad = (lx, ly) => [(ly - SIM_FROM_CAD.DY) / SIM_FROM_CAD.CY,
                               (lx - SIM_FROM_CAD.BX) / SIM_FROM_CAD.AX];
 // The reach-truck depot is a simulation constant (src/config.py
 // REACH_TRUCK_DEPOT_X / _Y); it is not part of layout.json.
-const SIM_RT_DEPOT = [5.0, 35.0];
+const SIM_RT_DEPOT = [4.577, 38.102];
 const RT_DEPOT_WORLD = cadToWorld(...simToCad(...SIM_RT_DEPOT));
 
 // Walkable floor (CAD cm). LAYOUT._bounds is only the rack block, but the
@@ -1611,10 +1608,9 @@ function animateIdle(t, dt) {
 const activeHighlights = [];
 
 function findRackBayCenter(letter, bay) {
-  // Preferred: the simulation's own bay centre (the same linear interpolation
-  // as src/warehouse.py::_bay_center) mapped into the scene. The highlight then
-  // lands where the simulated operator actually stops, whichever way the rack
-  // numbers its bays.
+  // Preferred: the simulation's own bay centre (as src/warehouse.py::_bay_center
+  // computes it) mapped into the scene. The highlight then lands where the
+  // simulated operator actually stops, whichever way the rack numbers its bays.
   const simRack = SIM_LAYOUT?.racks?.find(r => r.id === letter);
   if (simRack?.segments?.length) {
     for (const seg of simRack.segments) {
@@ -1649,6 +1645,7 @@ function rackRowLocalBayCenter(row, local) {
 function simSegmentBayCenter(seg, bayCode) {
   const start = seg.bay_code_start || 1;
   const local = bayCode - start;
+  if (seg.bay_centers && seg.bay_centers[local]) return seg.bay_centers[local];
   const t = (local + 0.5) / Math.max(1, seg.bays);
   return [
     seg.start[0] + (seg.end[0] - seg.start[0]) * t,

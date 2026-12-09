@@ -1,164 +1,155 @@
 {
   "schema_version": 1,
-  "_source": "Generated from output/dwg_codex_geometry.json via v4 axis-swap transform",
-  "_provenance": "Geometry: Fable5 blind CAD re-extraction 2026-06-10 (output/fable5_layout/ — DWG dims + 11 rack PDFs + factory photos + ZWM92×özet cross-tab; adversarially verified). Letter ordering: A=north … J-arm=south, U=west leg, J=5-section perimeter bracket. Bay codes / overrides / pallet counts unchanged (SAP join stable).",
+  "_source": "Racks and production-line kitting points: scripts/build_layout.py from config/dwg_geometry.json (the partner's drawing, read by scripts/extract_dwg.py).",
+  "_provenance": "Drawing frame (cm) to simulation frame (m): sim_x = 48.70 - cad_y/100, sim_y = cad_x/100 - 15.00. Bay codes, levels, pallet counts and bay overrides (the SAP join keys) and the aisle sides are kept from the earlier layout.",
   "_notes": [
-    "v4 (2026-05-26 PM): Codex-derived geometry replaces v3's libredwg extraction.",
-    "Axis-swap: codex_y (cm, south-north) → layout_x (m, east-west, descending);",
-    "          codex_x (cm, west-east) → layout_y (m, south-north, ascending).",
-    "Per-letter coords recomputed from Codex idx 2-10 y_centers + x0/x1 ranges.",
-    "SAP join PRESERVED: bays, levels, pallets_per_bay, pallet_count, bay_overrides untouched.",
-    "Bay-width recomputed from new (axis-swapped) length / PDF bay count.",
-    "U and J preserved verbatim from layout.json — their CAD-topology doesn't map cleanly via axis-swap (see _note in each).",
-    "Pallet canary: total pallet_count must remain 3203 to keep SAP join stable.",
-    "2026-06-10 FULL TRANSITION: v4 letter placement replaced by the Fable5-verified mapping (see output/fable5_layout/RAPOR.md). E kit side fixed (was pointing at the 320 RT aisle). G levels 9->8. Pre-transition file: config/layout.json.bak_pre_fable5_20260610",
-    "2026-06-10 FULL TRANSITION: v4 letter placement replaced by the Fable5-verified mapping (see output/fable5_layout/RAPOR.md). E kit side fixed (was pointing at the 320 RT aisle). G levels 9->8. Pre-transition file: config/layout.json.bak_pre_fable5_20260610",
-    "2026-06-10 FULL TRANSITION: v4 letter placement replaced by the Fable5-verified mapping (see output/fable5_layout/RAPOR.md). E kit side fixed (was pointing at the 320 RT aisle). G levels 9->8. Pre-transition file: config/layout.json.bak_pre_fable5_20260610"
+    "Each bay sits at the centre of its drawn bay (bay_centers), at true scale.",
+    "The building outline, the central kitting area, the Kardex zone and stations, the trolley staging strip, the decorations and the reach-truck depot are not in the drawing. They are approximate and were moved with the racks when the layout was put at true scale (December 2026); see ASSUMPTIONS.md section 28."
   ],
   "building": {
-    "width_m": 80,
-    "depth_m": 50,
-    "_source": "approximate, ASSUMPTIONS.md §2"
+    "width_m": 72.8,
+    "depth_m": 53.3,
+    "_source": "approximate, ASSUMPTIONS.md section 2: drawing x 1500 to 6830 cm, y -2410 to 4870 cm (the earlier box, widened to the west so that rack U and the aisle west of it are inside)"
   },
   "kitting": {
-    "x": 8,
-    "y": 0,
-    "width_m": 12,
-    "depth_m": 4,
-    "_source": "approximate, ASSUMPTIONS.md §10"
+    "x": 7.305,
+    "y": 2.634,
+    "width_m": 10.911,
+    "depth_m": 4.054,
+    "_source": "approximate, ASSUMPTIONS.md §10; moved to the true-scale frame (section 28)"
   },
   "kardex": {
-    "x": 0,
-    "y": 4,
-    "width_m": 4,
-    "depth_m": 14,
-    "_source": "approximate, ASSUMPTIONS.md §8"
+    "x": 0.031,
+    "y": 6.688,
+    "width_m": 3.637,
+    "depth_m": 14.187,
+    "_source": "approximate, ASSUMPTIONS.md §8; moved to the true-scale frame (section 28)"
   },
   "trolley_staging": {
-    "x": 22,
-    "y": 0,
-    "width_m": 28,
-    "depth_m": 4,
-    "_source": "approximate, ASSUMPTIONS.md §9"
+    "x": 20.034,
+    "y": 2.634,
+    "width_m": 25.459,
+    "depth_m": 4.054,
+    "_source": "approximate, ASSUMPTIONS.md §9; moved to the true-scale frame (section 28)"
   },
   "production_lines": [
     {
       "name": "F400",
       "kitting_point": [
-        31.292,
-        23.829
+        28.483,
+        26.782
       ],
-      "_source": "CAD line label -> affine -> corridor midline of the Fable5 letter placement (2026-06-10)"
+      "_source": "drawing label (F400), on the aisle centre line between rows ROW05 and ROW06 (scripts/build_layout.py)"
     },
     {
       "name": "SM6-36",
       "kitting_point": [
-        23.264,
-        25.056
+        21.184,
+        28.025
       ],
-      "_source": "CAD line label -> affine -> corridor midline of the Fable5 letter placement (2026-06-10)"
+      "_source": "drawing label (SM6-Premset), on the aisle centre line between rows ROW07 and ROW08 (scripts/build_layout.py)"
     },
     {
       "name": "PREMSET",
       "kitting_point": [
-        23.264,
-        25.056
+        21.184,
+        28.025
       ],
-      "_source": "CAD line label -> affine -> corridor midline of the Fable5 letter placement (2026-06-10)"
+      "_source": "drawing label (SM6-Premset), on the aisle centre line between rows ROW07 and ROW08 (scripts/build_layout.py)"
     },
     {
       "name": "MCSET",
       "kitting_point": [
-        7.49,
-        22.293
+        6.841,
+        25.225
       ],
-      "_source": "CAD line label -> affine -> corridor midline of the Fable5 letter placement (2026-06-10)"
+      "_source": "drawing label (MCset-Aksesuar), at the label (scripts/build_layout.py)"
     }
   ],
   "_production_lines_note": "Only lines with an unambiguous CAD kitting-cell label are mapped (76% of ZWM92 picks). OKKEN/PIX/DMK/SEPAM fall back to the central kitting centroid - the CAD labels '(GMH)', '(RI-P7 SD-POLE)', '(Blokset-Fason)' could not be confidently matched to ZWM92 line names; site visit to resolve.",
   "kardex_stations": [
     {
-      "x": 2.0,
-      "y": 5.75
+      "x": 1.849,
+      "y": 8.461
     },
     {
-      "x": 2.0,
-      "y": 9.25
+      "x": 1.849,
+      "y": 12.008
     },
     {
-      "x": 2.0,
-      "y": 12.75
+      "x": 1.849,
+      "y": 15.555
     },
     {
-      "x": 2.0,
-      "y": 16.25
+      "x": 1.849,
+      "y": 19.101
     }
   ],
-  "_kardex_stations_note": "Four KDX carousels spread evenly along the kardex zone (x 0-4, y 4-18); per-unit coords were previously collapsed to the zone centroid. Additive key 2026-06-09.",
+  "_kardex_stations_note": "Four KDX carousels spread evenly along the Kardex zone; per-unit coords were previously collapsed to the zone centroid. Additive key 2026-06-09. Moved with the racks to the true-scale frame in December 2026 (ASSUMPTIONS.md section 28).",
   "fast_mover_max_level": 3,
   "rt_aisle_width_m": 3.0,
   "kit_corridor_width_m": 2.0,
-  "rack_depth_m": 1.3,
+  "rack_depth_m": 1.05,
   "rack_height_m": 7.0,
-  "_decorations_note": "Visual-only structures from CAD (WhatsApp 2026-05-11). NOT loaded by Warehouse — no positions, no SAP join, no KPI impact. Rendered as flat blocks in the 3D viewer to match the partner's floor plan corners. Coordinates are approximate; refine after May 20 site visit.",
+  "_decorations_note": "Visual-only structures from CAD (WhatsApp 2026-05-11). NOT loaded by Warehouse — no positions, no SAP join, no KPI impact. Rendered as flat blocks in the 3D viewer to match the partner's floor plan corners. Coordinates are approximate; refine after May 20 site visit. Moved with the racks to the true-scale frame in December 2026 (ASSUMPTIONS.md section 28).",
   "decorations": [
     {
       "id": "gam_west",
       "label": "GAM (PUTAWAY)",
-      "x": 1.0,
-      "y": 19.0,
-      "width_m": 2.0,
-      "depth_m": 28.0,
+      "x": 0.94,
+      "y": 21.888,
+      "width_m": 1.819,
+      "depth_m": 28.375,
       "height_m": 4.5,
       "color": "#8b3a3a"
     },
     {
       "id": "east_zone_1",
       "label": "PRODUCTION",
-      "x": 55.0,
-      "y": 4.0,
-      "width_m": 3.0,
-      "depth_m": 42.0,
+      "x": 50.04,
+      "y": 6.688,
+      "width_m": 2.728,
+      "depth_m": 42.562,
       "height_m": 3.5,
       "color": "#8b3a3a"
     },
     {
       "id": "east_zone_2",
       "label": "",
-      "x": 61.0,
-      "y": 4.0,
-      "width_m": 3.0,
-      "depth_m": 42.0,
+      "x": 55.495,
+      "y": 6.688,
+      "width_m": 2.728,
+      "depth_m": 42.562,
       "height_m": 3.5,
       "color": "#8b3a3a"
     },
     {
       "id": "east_zone_3",
       "label": "STAGING",
-      "x": 67.0,
-      "y": 8.0,
-      "width_m": 3.0,
-      "depth_m": 34.0,
+      "x": 60.951,
+      "y": 10.741,
+      "width_m": 2.728,
+      "depth_m": 34.455,
       "height_m": 3.5,
       "color": "#8b3a3a"
     },
     {
       "id": "sw_blocks",
       "label": "",
-      "x": 1.0,
-      "y": 0.5,
-      "width_m": 6.0,
-      "depth_m": 3.0,
+      "x": 0.94,
+      "y": 3.141,
+      "width_m": 5.456,
+      "depth_m": 3.04,
       "height_m": 1.8,
       "color": "#a93030"
     },
     {
       "id": "se_blocks",
       "label": "",
-      "x": 53.0,
-      "y": 0.5,
-      "width_m": 22.0,
-      "depth_m": 3.0,
+      "x": 48.221,
+      "y": 3.141,
+      "width_m": 20.004,
+      "depth_m": 3.04,
       "height_m": 1.8,
       "color": "#a93030"
     }
@@ -167,40 +158,46 @@
     {
       "id": "J",
       "shape": "polyline",
-      "_geometry": "bracket on the far west: bottom arm + vertical + top arm; 18 bays J1-J18 split 4+10+4. Bottom arm meets G at CLOSED junction (~20.8, 10). Top arm meets U at CLOSED junction (~20.8, 37).",
       "segments": [
         {
           "start": [
-            44.198,
-            4.531
+            40.168,
+            7.226
           ],
           "end": [
-            47.168,
-            4.531
+            42.968,
+            7.226
           ],
           "bays": 1,
           "bay_code_start": 1,
-          "bay_width_m": 2.7,
+          "bay_width_m": 2.8,
           "levels": 8,
           "pallets_per_bay": 3,
           "pallet_count": 24,
           "bay_overrides": [],
           "kit_corridor_side": "TBD",
           "rt_aisle_side": "TBD",
-          "_section": "J1 — SW vertical fragment (COL01, cad x≈2222)"
+          "bay_centers": [
+            [
+              41.568,
+              7.226
+            ]
+          ],
+          "_drawn_as": "column COL01, a single bay south of the west end of row ROW02",
+          "_bay_direction": "single bay"
         },
         {
           "start": [
-            43.253,
-            5.049
+            39.359,
+            7.701
           ],
           "end": [
-            43.253,
-            34.651
+            39.359,
+            37.799
           ],
           "bays": 11,
           "bay_code_start": 2,
-          "bay_width_m": 2.8,
+          "bay_width_m": 2.736,
           "levels": 8,
           "pallets_per_bay": 3,
           "pallet_count": 240,
@@ -231,20 +228,67 @@
           ],
           "kit_corridor_side": "east",
           "rt_aisle_side": "west",
-          "_section": "J2-J12 — south arm (ROW02, cad y≈934); kit = south corridor (RI-P7 SD-POLE)"
+          "bay_centers": [
+            [
+              39.359,
+              9.1
+            ],
+            [
+              39.359,
+              11.898
+            ],
+            [
+              39.359,
+              14.698
+            ],
+            [
+              39.359,
+              17.498
+            ],
+            [
+              39.359,
+              20.298
+            ],
+            [
+              39.359,
+              23.099
+            ],
+            [
+              39.359,
+              25.549
+            ],
+            [
+              39.359,
+              27.999
+            ],
+            [
+              39.359,
+              30.799
+            ],
+            [
+              39.359,
+              33.599
+            ],
+            [
+              39.359,
+              36.399
+            ]
+          ],
+          "_drawn_as": "row ROW02, the south arm",
+          "_bay_direction": "J2 west, J12 east (J.pdf)"
         },
         {
           "start": [
-            45.996,
-            34.234
+            41.873,
+            37.326
           ],
           "end": [
-            43.906,
-            34.234
+            39.933,
+            37.326
           ],
           "bays": 1,
           "bay_code_start": 13,
-          "bay_width_m": 1.82,
+          "bay_width_m": 1.94,
           "levels": 8,
           "pallets_per_bay": 3,
           "pallet_count": 12,
@@ -259,20 +303,27 @@
           ],
           "kit_corridor_side": "TBD",
           "rt_aisle_side": "TBD",
-          "_section": "J13 — KÜÇÜK RF (X-braced element, 182cm PDF / 184cm CAD dim)"
+          "bay_centers": [
+            [
+              40.903,
+              37.326
+            ]
+          ],
+          "_drawn_as": "element XEL00, the small rack drawn crossed out (J13, 182 cm in J.pdf)",
+          "_bay_direction": "single bay"
         },
         {
           "start": [
-            46.553,
-            35.49
+            42.359,
+            38.549
           ],
           "end": [
-            46.553,
-            38.155
+            42.359,
+            41.349
           ],
           "bays": 1,
           "bay_code_start": 14,
-          "bay_width_m": 2.7,
+          "bay_width_m": 2.8,
           "levels": 8,
           "pallets_per_bay": 3,
           "pallet_count": 21,
@@ -287,16 +338,23 @@
           ],
           "kit_corridor_side": "TBD",
           "rt_aisle_side": "TBD",
-          "_section": "J14 — SE stub (ROW01, ÇÖP KOVASI yanı)"
+          "bay_centers": [
+            [
+              42.359,
+              39.949
+            ]
+          ],
+          "_drawn_as": "row ROW01, a single bay at the south-east corner",
+          "_bay_direction": "single bay"
         },
         {
           "start": [
-            45.865,
-            38.722
+            41.784,
+            41.874
           ],
           "end": [
-            33.657,
-            38.722
+            30.584,
+            41.874
           ],
           "bays": 4,
           "bay_code_start": 15,
@@ -318,26 +376,42 @@
           ],
           "kit_corridor_side": "TBD",
           "rt_aisle_side": "south",
-          "_section": "J15-J18 — east vertical leg (COL02); 279.7cm aisle to H/I east ends"
+          "bay_centers": [
+            [
+              40.384,
+              41.874
+            ],
+            [
+              37.584,
+              41.874
+            ],
+            [
+              34.784,
+              41.874
+            ],
+            [
+              31.984,
+              41.874
+            ]
+          ],
+          "_drawn_as": "column COL02, the east leg",
+          "_bay_direction": "J15 south, J18 north (J.pdf)"
         }
       ],
-      "_note": "J bracket preserved from layout.json (segments + bays + pallet_count). Codex sees J as idx 12 (vertical leg, 12 posts) + idx 13 (1-bay south-arm fragment) + idx 0 (south-arm-east fragment). The 3-segment bracket topology in layout.json remains the cleanest SAP-join representation.",
-      "_orientation": "5-section perimeter bracket: east leg + SE stub + KÜÇÜK RF + south arm + SW frag",
-      "_source": "Fable5 blind CAD extraction 2026-06-10"
+      "_source": "config/dwg_geometry.json via scripts/build_layout.py"
     },
     {
       "id": "H",
       "shape": "linear",
-      "_orientation": "vertical in sim frame (CAD: east-west row at y=1464 cm)",
       "segments": [
         {
           "start": [
-            37.423,
-            35.342
+            34.059,
+            38.499
           ],
           "end": [
-            37.423,
-            5.049
+            34.059,
+            7.701
           ],
           "bays": 11,
           "bay_code_start": 1,
@@ -347,36 +421,70 @@
           "pallet_count": 240,
           "kit_corridor_side": "TBD",
           "rt_aisle_side": "west",
-          "_codex_geometry_cm": {
-            "x0": 2550.13,
-            "x1": 5630.13,
-            "y0": 3566.65,
-            "y1": 3661.65,
-            "bays_codex": 11
-          },
-          "_fable5_geometry_cm": {
-            "row_y_center": 1464.2,
-            "x0": 2275.1,
-            "x1": 5344.9
-          },
-          "_bay_direction": "H11=west / H1=east (MEDIUM — portal-profile hint)"
+          "bay_centers": [
+            [
+              34.059,
+              37.099
+            ],
+            [
+              34.059,
+              34.299
+            ],
+            [
+              34.059,
+              31.499
+            ],
+            [
+              34.059,
+              28.699
+            ],
+            [
+              34.059,
+              25.899
+            ],
+            [
+              34.059,
+              23.099
+            ],
+            [
+              34.059,
+              20.298
+            ],
+            [
+              34.059,
+              17.498
+            ],
+            [
+              34.059,
+              14.698
+            ],
+            [
+              34.059,
+              11.898
+            ],
+            [
+              34.059,
+              9.1
+            ]
+          ],
+          "_drawn_as": "row ROW04, back to back with I",
+          "_bay_direction": "H1 east, H11 west; direction kept from the earlier layout, not confirmed on site"
         }
       ],
-      "_source": "Fable5 blind CAD extraction 2026-06-10"
+      "_source": "config/dwg_geometry.json via scripts/build_layout.py"
     },
     {
       "id": "I",
       "shape": "linear",
-      "_orientation": "vertical in sim frame (CAD: east-west row at y=1339 cm)",
       "segments": [
         {
           "start": [
-            38.798,
-            5.049
+            35.309,
+            7.701
           ],
           "end": [
-            38.798,
-            35.342
+            35.309,
+            38.499
           ],
           "bays": 11,
           "bay_code_start": 1,
@@ -406,36 +514,70 @@
           ],
           "kit_corridor_side": "TBD",
           "rt_aisle_side": "east",
-          "_codex_geometry_cm": {
-            "x0": 2270.13,
-            "x1": 5629.85,
-            "y0": 3261.63,
-            "y1": 3356.63,
-            "bays_codex": 12
-          },
-          "_fable5_geometry_cm": {
-            "row_y_center": 1339.2,
-            "x0": 2275.1,
-            "x1": 5344.9
-          },
-          "_bay_direction": "I1=west (convention kept; unverified)"
+          "bay_centers": [
+            [
+              35.309,
+              9.1
+            ],
+            [
+              35.309,
+              11.898
+            ],
+            [
+              35.309,
+              14.698
+            ],
+            [
+              35.309,
+              17.498
+            ],
+            [
+              35.309,
+              20.298
+            ],
+            [
+              35.309,
+              23.099
+            ],
+            [
+              35.309,
+              25.899
+            ],
+            [
+              35.309,
+              28.699
+            ],
+            [
+              35.309,
+              31.499
+            ],
+            [
+              35.309,
+              34.299
+            ],
+            [
+              35.309,
+              37.099
+            ]
+          ],
+          "_drawn_as": "row ROW03, back to back with H",
+          "_bay_direction": "I1 west, I11 east; direction kept from the earlier layout, not confirmed on site"
         }
       ],
-      "_source": "Fable5 blind CAD extraction 2026-06-10"
+      "_source": "config/dwg_geometry.json via scripts/build_layout.py"
     },
     {
       "id": "G",
       "shape": "linear",
-      "_orientation": "vertical in sim frame (CAD: east-west row at y=1869 cm)",
       "segments": [
         {
           "start": [
-            32.969,
-            5.049
+            30.009,
+            7.701
           ],
           "end": [
-            32.969,
-            38.105
+            30.009,
+            41.299
           ],
           "bays": 12,
           "bay_code_start": 1,
@@ -445,36 +587,74 @@
           "pallet_count": 288,
           "kit_corridor_side": "west",
           "rt_aisle_side": "east",
-          "_codex_geometry_cm": {
-            "x0": 2550.13,
-            "x1": 5630.13,
-            "y0": 2856.65,
-            "y1": 2951.65,
-            "bays_codex": 11
-          },
-          "_fable5_geometry_cm": {
-            "row_y_center": 1869.2,
-            "x0": 2275.1,
-            "x1": 5624.9
-          },
-          "_bay_direction": "G1=west (convention kept; unverified)"
+          "bay_centers": [
+            [
+              30.009,
+              9.1
+            ],
+            [
+              30.009,
+              11.898
+            ],
+            [
+              30.009,
+              14.698
+            ],
+            [
+              30.009,
+              17.498
+            ],
+            [
+              30.009,
+              20.298
+            ],
+            [
+              30.009,
+              23.099
+            ],
+            [
+              30.009,
+              25.899
+            ],
+            [
+              30.009,
+              28.699
+            ],
+            [
+              30.009,
+              31.499
+            ],
+            [
+              30.009,
+              34.299
+            ],
+            [
+              30.009,
+              37.099
+            ],
+            [
+              30.009,
+              39.899
+            ]
+          ],
+          "_drawn_as": "row ROW05",
+          "_bay_direction": "G1 west, G12 east; direction kept from the earlier layout, not confirmed on site"
         }
       ],
-      "_source": "Fable5 blind CAD extraction 2026-06-10"
+      "_source": "config/dwg_geometry.json via scripts/build_layout.py"
     },
     {
       "id": "F",
       "shape": "linear",
-      "_orientation": "vertical in sim frame (CAD: east-west row at y=2599 cm)",
       "segments": [
         {
           "start": [
-            24.941,
-            5.711
+            22.709,
+            7.671
           ],
           "end": [
-            24.941,
-            38.078
+            22.709,
+            41.271
           ],
           "bays": 12,
           "bay_code_start": 1,
@@ -494,40 +674,78 @@
           ],
           "kit_corridor_side": "west",
           "rt_aisle_side": "east",
-          "_codex_geometry_cm": {
-            "x0": 2267.13,
-            "x1": 5627.13,
-            "y0": 2551.65,
-            "y1": 2646.65,
-            "bays_codex": 12
-          },
-          "_fable5_geometry_cm": {
-            "row_y_center": 2599.2,
-            "x0": 2342.1,
-            "x1": 5622.1
-          },
-          "_bay_direction": "F1=west (convention kept; unverified)"
+          "bay_centers": [
+            [
+              22.709,
+              9.071
+            ],
+            [
+              22.709,
+              11.871
+            ],
+            [
+              22.709,
+              14.671
+            ],
+            [
+              22.709,
+              17.471
+            ],
+            [
+              22.709,
+              20.271
+            ],
+            [
+              22.709,
+              23.071
+            ],
+            [
+              22.709,
+              25.871
+            ],
+            [
+              22.709,
+              28.671
+            ],
+            [
+              22.709,
+              31.471
+            ],
+            [
+              22.709,
+              34.271
+            ],
+            [
+              22.709,
+              37.071
+            ],
+            [
+              22.709,
+              39.871
+            ]
+          ],
+          "_drawn_as": "row ROW07",
+          "_bay_direction": "F1 west, F12 east; direction kept from the earlier layout, not confirmed on site"
         }
       ],
-      "_source": "Fable5 blind CAD extraction 2026-06-10"
+      "_source": "config/dwg_geometry.json via scripts/build_layout.py"
     },
     {
       "id": "E",
       "shape": "linear",
-      "_orientation": "vertical in sim frame (CAD: east-west row at y=2174 cm)",
       "segments": [
         {
           "start": [
-            29.615,
-            38.078
+            26.958,
+            41.971
           ],
           "end": [
-            29.615,
-            5.74
+            26.958,
+            7.708
           ],
           "bays": 12,
           "bay_code_start": 1,
-          "bay_width_m": 2.8,
+          "bay_width_m": 2.855,
           "levels": 9,
           "pallets_per_bay": 3,
           "pallet_count": 294,
@@ -542,36 +760,74 @@
           ],
           "kit_corridor_side": "east",
           "rt_aisle_side": "west",
-          "_codex_geometry_cm": {
-            "x0": 2272.13,
-            "x1": 5697.13,
-            "y0": 2126.7,
-            "y1": 2221.7,
-            "bays_codex": 14
-          },
-          "_fable5_geometry_cm": {
-            "row_y_center": 2174.2,
-            "x0": 2345.1,
-            "x1": 5622.1
-          },
-          "_bay_direction": "E1=east — east revision bay, doubled post (VERIFIED, photo+PDF)"
+          "bay_centers": [
+            [
+              26.958,
+              39.886
+            ],
+            [
+              26.958,
+              36.401
+            ],
+            [
+              26.958,
+              33.601
+            ],
+            [
+              26.958,
+              30.801
+            ],
+            [
+              26.958,
+              28.001
+            ],
+            [
+              26.958,
+              25.201
+            ],
+            [
+              26.958,
+              22.751
+            ],
+            [
+              26.958,
+              20.301
+            ],
+            [
+              26.958,
+              17.501
+            ],
+            [
+              26.958,
+              14.701
+            ],
+            [
+              26.958,
+              11.901
+            ],
+            [
+              26.958,
+              9.105
+            ]
+          ],
+          "_drawn_as": "row ROW06; its east end is drawn twice (a revision over the original), taken as one bay, E1",
+          "_bay_direction": "E1 east, E12 west (factory photo and E.pdf)"
         }
       ],
-      "_source": "Fable5 blind CAD extraction 2026-06-10"
+      "_source": "config/dwg_geometry.json via scripts/build_layout.py"
     },
     {
       "id": "D",
       "shape": "linear",
-      "_orientation": "vertical in sim frame (CAD: east-west row at y=2904 cm)",
       "segments": [
         {
           "start": [
-            21.586,
-            5.74
+            19.659,
+            7.701
           ],
           "end": [
-            21.586,
-            38.107
+            19.659,
+            41.301
           ],
           "bays": 12,
           "bay_code_start": 1,
@@ -598,36 +854,74 @@
           ],
           "kit_corridor_side": "east",
           "rt_aisle_side": "west",
-          "_codex_geometry_cm": {
-            "x0": 2270.13,
-            "x1": 5629.85,
-            "y0": 1821.65,
-            "y1": 1916.65,
-            "bays_codex": 12
-          },
-          "_fable5_geometry_cm": {
-            "row_y_center": 2904.2,
-            "x0": 2345.1,
-            "x1": 5625.1
-          },
-          "_bay_direction": "D1=west (convention kept; unverified)"
+          "bay_centers": [
+            [
+              19.659,
+              9.101
+            ],
+            [
+              19.659,
+              11.901
+            ],
+            [
+              19.659,
+              14.701
+            ],
+            [
+              19.659,
+              17.501
+            ],
+            [
+              19.659,
+              20.301
+            ],
+            [
+              19.659,
+              23.101
+            ],
+            [
+              19.659,
+              25.901
+            ],
+            [
+              19.659,
+              28.701
+            ],
+            [
+              19.659,
+              31.501
+            ],
+            [
+              19.659,
+              34.301
+            ],
+            [
+              19.659,
+              37.101
+            ],
+            [
+              19.659,
+              39.901
+            ]
+          ],
+          "_drawn_as": "row ROW08",
+          "_bay_direction": "D1 west, D12 east; direction kept from the earlier layout, not confirmed on site"
         }
       ],
-      "_source": "Fable5 blind CAD extraction 2026-06-10"
+      "_source": "config/dwg_geometry.json via scripts/build_layout.py"
     },
     {
       "id": "C",
       "shape": "linear",
-      "_orientation": "vertical in sim frame (CAD: east-west row at y=3309 cm)",
       "segments": [
         {
           "start": [
-            17.133,
-            38.105
+            15.609,
+            41.299
           ],
           "end": [
-            17.133,
-            5.049
+            15.609,
+            7.701
           ],
           "bays": 12,
           "bay_code_start": 1,
@@ -648,36 +942,74 @@
           ],
           "kit_corridor_side": "west",
           "rt_aisle_side": "east",
-          "_codex_geometry_cm": {
-            "x0": 2270.13,
-            "x1": 5349.85,
-            "y0": 1416.65,
-            "y1": 1511.65,
-            "bays_codex": 11
-          },
-          "_fable5_geometry_cm": {
-            "row_y_center": 3309.1,
-            "x0": 2275.1,
-            "x1": 5624.9
-          },
-          "_bay_direction": "C12=west — C10-C12 portal/short profile cluster at west (MEDIUM)"
+          "bay_centers": [
+            [
+              15.609,
+              39.899
+            ],
+            [
+              15.609,
+              37.099
+            ],
+            [
+              15.609,
+              34.299
+            ],
+            [
+              15.609,
+              31.499
+            ],
+            [
+              15.609,
+              28.699
+            ],
+            [
+              15.609,
+              25.899
+            ],
+            [
+              15.609,
+              23.099
+            ],
+            [
+              15.609,
+              20.298
+            ],
+            [
+              15.609,
+              17.498
+            ],
+            [
+              15.609,
+              14.698
+            ],
+            [
+              15.609,
+              11.898
+            ],
+            [
+              15.609,
+              9.1
+            ]
+          ],
+          "_drawn_as": "row ROW09",
+          "_bay_direction": "C1 east, C12 west; direction kept from the earlier layout, not confirmed on site"
         }
       ],
-      "_source": "Fable5 blind CAD extraction 2026-06-10"
+      "_source": "config/dwg_geometry.json via scripts/build_layout.py"
     },
     {
       "id": "B",
       "shape": "linear",
-      "_orientation": "vertical in sim frame (CAD: east-west row at y=3614 cm)",
       "segments": [
         {
           "start": [
-            13.778,
-            38.107
+            12.559,
+            41.301
           ],
           "end": [
-            13.778,
-            5.74
+            12.559,
+            7.701
           ],
           "bays": 12,
           "bay_code_start": 1,
@@ -687,36 +1019,74 @@
           "pallet_count": 288,
           "kit_corridor_side": "east",
           "rt_aisle_side": "west",
-          "_codex_geometry_cm": {
-            "x0": 2270.13,
-            "x1": 5349.85,
-            "y0": 1291.65,
-            "y1": 1386.65,
-            "bays_codex": 11
-          },
-          "_fable5_geometry_cm": {
-            "row_y_center": 3614.2,
-            "x0": 2345.1,
-            "x1": 5625.1
-          },
-          "_bay_direction": "B12=west / B1=east — strips 5+6 + B7 gap at x≈3955-4225 (VERIFIED)"
+          "bay_centers": [
+            [
+              12.559,
+              39.901
+            ],
+            [
+              12.559,
+              37.101
+            ],
+            [
+              12.559,
+              34.301
+            ],
+            [
+              12.559,
+              31.501
+            ],
+            [
+              12.559,
+              28.701
+            ],
+            [
+              12.559,
+              25.901
+            ],
+            [
+              12.559,
+              23.101
+            ],
+            [
+              12.559,
+              20.301
+            ],
+            [
+              12.559,
+              17.501
+            ],
+            [
+              12.559,
+              14.701
+            ],
+            [
+              12.559,
+              11.901
+            ],
+            [
+              12.559,
+              9.101
+            ]
+          ],
+          "_drawn_as": "row ROW10; B7 has been dismantled since the drawing was made, its positions are kept because SAP still names them",
+          "_bay_direction": "B1 east, B12 west (factory photo and B.pdf)"
         }
       ],
-      "_source": "Fable5 blind CAD extraction 2026-06-10"
+      "_source": "config/dwg_geometry.json via scripts/build_layout.py"
     },
     {
       "id": "A",
       "shape": "linear",
-      "_orientation": "vertical in sim frame (CAD: east-west row at y=4019 cm)",
       "segments": [
         {
           "start": [
-            9.323,
-            7.707
+            8.508,
+            10.394
           ],
           "end": [
-            9.323,
-            38.002
+            8.508,
+            41.194
           ],
           "bays": 11,
           "bay_code_start": 2,
@@ -726,60 +1096,101 @@
           "pallet_count": 297,
           "kit_corridor_side": "west",
           "rt_aisle_side": "east",
-          "_codex_geometry_cm": {
-            "x0": 2270.13,
-            "x1": 5279.85,
-            "y0": 886.65,
-            "y1": 981.65,
-            "bays_codex": 11
-          },
-          "_fable5_geometry_cm": {
-            "row_y_center": 4019.2,
-            "x0": 2544.4,
-            "x1": 5614.4
-          },
-          "_bay_direction": "A2=west (convention kept; compass anchor unverified)"
+          "bay_centers": [
+            [
+              8.508,
+              11.794
+            ],
+            [
+              8.508,
+              14.594
+            ],
+            [
+              8.508,
+              17.394
+            ],
+            [
+              8.508,
+              20.194
+            ],
+            [
+              8.508,
+              22.994
+            ],
+            [
+              8.508,
+              25.794
+            ],
+            [
+              8.508,
+              28.594
+            ],
+            [
+              8.508,
+              31.394
+            ],
+            [
+              8.508,
+              34.194
+            ],
+            [
+              8.508,
+              36.994
+            ],
+            [
+              8.508,
+              39.794
+            ]
+          ],
+          "_drawn_as": "row ROW11; its west bay, over the portal, has no bay code (A1 is not used)",
+          "_bay_direction": "A2 west, A12 east; direction kept from the earlier layout, not confirmed on site"
         }
       ],
-      "_source": "Fable5 blind CAD extraction 2026-06-10"
+      "_source": "config/dwg_geometry.json via scripts/build_layout.py"
     },
     {
       "id": "U",
       "shape": "polyline",
-      "_orientation": "west vertical leg (CAD) -> horizontal in sim frame + SW KÜÇÜK RF stub + north cap",
       "segments": [
         {
           "start": [
-            11.421,
-            -0.319
+            10.765,
+            2.836
           ],
           "end": [
-            11.421,
-            0.717
+            10.022,
+            2.836
           ],
           "bays": 1,
           "bay_code_start": 1,
-          "bay_width_m": 1.0,
+          "bay_width_m": 0.743,
           "levels": 7,
           "pallets_per_bay": 2,
           "pallet_count": 7,
           "bay_overrides": [],
           "kit_corridor_side": "TBD",
           "rt_aisle_side": "TBD",
-          "_section": "U1 — 100cm north cap (kendi 118-564 zinciri, KÜÇÜK RF sub-zone)"
+          "bay_centers": [
+            [
+              10.393,
+              2.836
+            ]
+          ],
+          "_drawn_as": "column COL00, the bay over the pedestrian portal at its north end (U1)",
+          "_bay_direction": "single bay"
         },
         {
           "start": [
-            11.806,
-            0.199
+            10.765,
+            2.836
           ],
           "end": [
-            47.879,
-            0.199
+            43.615,
+            2.836
           ],
           "bays": 12,
           "bay_code_start": 2,
-          "bay_width_m": 2.8,
+          "bay_width_m": 2.737,
           "levels": 7,
           "pallets_per_bay": 2,
           "pallet_count": 246,
@@ -795,31 +1206,88 @@
           ],
           "kit_corridor_side": "north",
           "rt_aisle_side": "north",
-          "_section": "U2-U13 — west vertical leg (COL00); U2 = north 200-slot. GERÇEK kit yüzü GMH koridoru (CAD-batı = sim güney) ama o şerit sim bina kutusunun dışında (y<0) kalıyor; erişim 429cm kuzey koridorundan modellendi (mesafe etkisi ≤ ~2m)"
+          "bay_centers": [
+            [
+              11.79,
+              2.836
+            ],
+            [
+              14.215,
+              2.836
+            ],
+            [
+              17.015,
+              2.836
+            ],
+            [
+              19.815,
+              2.836
+            ],
+            [
+              22.615,
+              2.836
+            ],
+            [
+              25.415,
+              2.836
+            ],
+            [
+              28.215,
+              2.836
+            ],
+            [
+              31.015,
+              2.836
+            ],
+            [
+              33.815,
+              2.836
+            ],
+            [
+              36.615,
+              2.836
+            ],
+            [
+              39.415,
+              2.836
+            ],
+            [
+              42.215,
+              2.836
+            ]
+          ],
+          "_drawn_as": "column COL00, the west leg",
+          "_bay_direction": "U2 north, U13 south (U.pdf)"
         },
         {
           "start": [
-            48.713,
-            0.875
+            44.323,
+            3.471
           ],
           "end": [
-            48.713,
-            2.849
+            44.323,
+            5.571
           ],
           "bays": 1,
           "bay_code_start": 14,
-          "bay_width_m": 2.0,
+          "bay_width_m": 2.1,
           "levels": 7,
           "pallets_per_bay": 2,
           "pallet_count": 10,
           "bay_overrides": [],
           "kit_corridor_side": "TBD",
           "rt_aisle_side": "TBD",
-          "_section": "U14 — SW detached KÜÇÜK RF stub (ROW00)"
+          "bay_centers": [
+            [
+              44.323,
+              4.521
+            ]
+          ],
+          "_drawn_as": "row ROW00, a single bay south of the west leg (U14)",
+          "_bay_direction": "single bay"
         }
       ],
-      "_note": "U rack preserved verbatim from layout.json — its 'horizontal at y=37' topology cannot be inferred from Codex's axis-swap (Codex idx 11 maps to layout_x=9.3 which is the west extreme, not north). Site visit needed to resolve.",
-      "_source": "Fable5 blind CAD extraction 2026-06-10"
+      "_source": "config/dwg_geometry.json via scripts/build_layout.py"
     }
   ]
 }

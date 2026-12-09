@@ -69,12 +69,24 @@ def test_results_were_produced_with_the_committed_layout():
         assert _sha256(*path.split("/")) == hashes[path], path
 
 
+def _script(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, "scripts", f"{name}.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_layout_files_are_built_from_the_drawing_geometry():
+    """config/layout.json, its copy in docs/ and the viewer scene are exactly
+    what scripts/build_layout.py makes of config/dwg_geometry.json."""
+    for path, text in _script("build_layout").outputs().items():
+        with open(path, encoding="utf-8") as f:
+            assert f.read() == text, os.path.relpath(path, ROOT)
+
+
 def test_viewer_constants_match_the_simulation():
-    spec = importlib.util.spec_from_file_location(
-        "apply_fable5_layout", os.path.join(ROOT, "scripts", "apply_fable5_layout.py"))
-    f5 = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(f5)
-    assert _viewer_affine() == (f5.AX, f5.BX, f5.CY, f5.DY)
+    bl = _script("build_layout")
+    assert _viewer_affine() == (bl.AX, bl.BX, bl.CY, bl.DY)
 
     m = re.search(r"SIM_RT_DEPOT = \[([-\d.]+), ([-\d.]+)\]", _text("docs", "sim_v2.html"))
     assert m, "SIM_RT_DEPOT not found in docs/sim_v2.html"
@@ -82,43 +94,48 @@ def test_viewer_constants_match_the_simulation():
         config.REACH_TRUCK_DEPOT_X, config.REACH_TRUCK_DEPOT_Y)
 
 
-def test_simulated_racks_lie_on_the_drawn_racks():
-    """Map every simulated rack segment into the viewer's CAD frame.
+def test_every_simulated_bay_sits_on_a_drawn_bay():
+    """Map each simulated bay centre into the viewer's frame (drawing cm).
 
-    Its two end points must sit on the centre line of a drawn row of the same
-    rack and inside that row. Two documented differences between the drawn
-    scene and the simulated layout are allowed for: rack B is drawn one bay
-    short at its west end, and the single-bay north cap of rack U is not drawn
-    as a row of its own.
+    It must sit on the centre line of a drawn rack of the same letter, in the
+    middle of one of its bays, and no two simulated bays may share a drawn bay.
+    The one exception is the drawn bay over the pedestrian portal at the north
+    end of rack U, which holds U1 (over the portal) and U2 (the rest of it).
     """
     ax, bx, cy, dy = _viewer_affine()
     rows = {}
     for r in _json("docs", "viewer_layout_v1.json")["racks"]:
-        if r.get("letter") and not r.get("skip"):
-            rows.setdefault(r["letter"], []).append(r)
+        rows.setdefault(r["letter"], []).append(r)
 
-    def misfit(seg, row):
-        """(distance outside the row box, distance off its centre line), in cm."""
-        x0, x1 = sorted((row["x0"], row["x1"]))
-        y0, y1 = sorted((row["y0"], row["y1"]))
-        outside = off_centre = 0.0
-        for sim_x, sim_y in (seg["start"], seg["end"]):
-            px, py = (sim_y - dy) / cy, (sim_x - bx) / ax
-            outside = max(outside, max(x0 - px, px - x1, 0) + max(y0 - py, py - y1, 0))
-            centre = (y0 + y1) / 2 if row["dir"] == "x" else (x0 + x1) / 2
-            off_centre = max(off_centre, abs((py if row["dir"] == "x" else px) - centre))
-        return outside, off_centre
-
-    checked = 0
-    for rack in _json("config", "layout.json")["racks"]:
-        for i, seg in enumerate(rack["segments"]):
-            if (rack["id"], i) == ("U", 0):
+    def drawn_bay(letter, sim_x, sim_y):
+        px, py = (sim_y - dy) / cy, (sim_x - bx) / ax
+        for row in rows[letter]:
+            if row["dir"] == "x":
+                along, across, centre = px, py, (row["y0"] + row["y1"]) / 2
+            else:
+                along, across, centre = py, px, (row["x0"] + row["x1"]) / 2
+            if abs(across - centre) > 1.0:
                 continue
-            outside, off_centre = min(misfit(seg, row) for row in rows[rack["id"]])
-            assert off_centre < 1.0, (rack["id"], i, off_centre)
-            assert outside < (210.0 if rack["id"] == "B" else 1.0), (rack["id"], i, outside)
-            checked += 1
-    assert checked == 16
+            posts = sorted(row["posts"])
+            for a, b in zip(posts, posts[1:]):
+                if a < along < b:
+                    return (row["drawing_id"], a, b), along - (a + b) / 2
+        return None, None
+
+    used = Counter()
+    for rack in _json("config", "layout.json")["racks"]:
+        for seg in rack["segments"]:
+            assert len(seg["bay_centers"]) == seg["bays"]
+            for i, (sim_x, sim_y) in enumerate(seg["bay_centers"]):
+                code = f"{rack['id']}{seg['bay_code_start'] + i}"
+                bay, off_middle = drawn_bay(rack["id"], sim_x, sim_y)
+                assert bay, code
+                used[bay] += 1
+                if code not in ("U1", "U2"):
+                    assert abs(off_middle) < 1.0, (code, off_middle)
+    shared = [bay for bay, n in used.items() if n > 1]
+    assert len(shared) == 1 and shared[0][0] == "COL00" and used[shared[0]] == 2
+    assert sum(used.values()) == 137
 
 
 def test_modelled_position_count():

@@ -134,14 +134,12 @@ def main():
         "The layout (config/layout.json) is reconstructed from three converging "
         "sources: site PDFs of every rack (A–J, U), the partner's CAD drawing "
         "SE Manisa Ambar Rafları.dwg (May 26 AutoCAD source), and the SAP özet "
-        "bin master. The DWG is read by src/dwg_to_layout.py (libredwg → dwg2dxf "
-        "→ ezdxf) and persisted to output/dwg_extracted.json as a face-validity "
-        "reference; we deliberately do NOT overwrite config/layout.json because "
-        "rack IDs and bay codes are SAP join keys that must stay stable "
-        "(see CLAUDE.md). Twelve rack rows on a 4 009 × 3 686 cm floor were "
-        "detected vs eleven racks (A–J, U) in layout.json — the extra row is a "
-        "back-to-back pair that layout.json groups under a single ID. "
-        "Visual verification of the 3D Three.js viewer (docs/index.html) against "
+        "bin master. The DWG is read by scripts/extract_dwg.py (LibreDWG dwg2dxf "
+        "→ ezdxf) into config/dwg_geometry.json, and scripts/build_layout.py "
+        "places every bay of config/layout.json at its drawn position, at true "
+        "scale. Rack IDs, bay codes, levels and pallet counts are SAP join keys "
+        "and are left as they are. "
+        "Visual verification of the 3D Three.js viewer (docs/sim_v2.html) against "
         "the CAD drawing is the face-validity gate the supervisor requested."
     )
     dwg = _read_json("dwg_extracted.json", {}) or {}
@@ -494,7 +492,8 @@ def main():
         ("src/analyze.py", "ANOVA / Tukey / Welch + CRN paired-by-replication t-test"),
         ("output/kpi_by_replication.csv", "Tidy Minitab export — row = (policy, replication)"),
         ("src/sensitivity.py", "OAT sensitivity sweeps"),
-        ("src/dwg_to_layout.py", "Read-only DXF extractor (face-validity reference)"),
+        ("scripts/extract_dwg.py", "Drawing (DXF) → config/dwg_geometry.json"),
+        ("scripts/build_layout.py", "config/dwg_geometry.json → rack geometry in layout.json + viewer scene"),
         ("output/timing_study_f400.json", "F400 categorical timing breakdown"),
         ("output/zwm92_{summary,orders,observed_bins}.json", "Cached ZWM92 views"),
         ("output/validation_report.{json,txt}", "Chi-square + t-test results"),

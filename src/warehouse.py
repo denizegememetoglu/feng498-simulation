@@ -80,7 +80,13 @@ def _expand_bay_overrides(overrides: list) -> dict[int, dict]:
 
 def _bay_center(segment: dict, bay_index: int) -> tuple[float, float]:
     """Return (x, y) for the center of bay `bay_index` (0-based) within
-    the segment. Linear interpolation along start->end."""
+    the segment: the drawn bay's centre when the layout lists them
+    (`bay_centers`, written by scripts/build_layout.py), else evenly spaced
+    along start->end."""
+    centers = segment.get("bay_centers")
+    if centers:
+        x, y = centers[bay_index]
+        return float(x), float(y)
     sx, sy = segment["start"]
     ex, ey = segment["end"]
     n = segment["bays"]
@@ -102,8 +108,9 @@ def _segment_axis(segment: dict) -> str:
 class Warehouse:
     """Loads the irregular partner-facility layout from config/layout.json.
 
-    Each rack's segments come from data/rack-drawings/<rack>.pdf:
-    bay count, bay codes, level count, and pallet count are PDF-verified.
+    Rack positions and bay centres come from the partner's drawing
+    (scripts/build_layout.py); bay count, bay codes, level count and pallet
+    count come from data/rack-drawings/<rack>.pdf.
     Kit-corridor / RT-aisle sides are TBD until the May 20 site visit;
     config.ASSUME_KIT_ACCESS_WHEN_TBD controls the placeholder behaviour.
     """

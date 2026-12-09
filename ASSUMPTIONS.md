@@ -733,7 +733,8 @@ DWG + 11 raf PDF'i + 9 fabrika fotoğrafı + ZWM92×özet tüketim çapraz
 tablosundan layout'u sıfırdan türetti (`output/fable5_layout/` — tüm kanıt
 zinciri orada: `RAPOR.md`, `blind_assignment.json`, `comparison_report.json`,
 `adversarial_verdicts.json`). Kullanıcı onayıyla ("tam geçiş", 2026-06-10)
-`config/layout.json`'a uygulandı: `scripts/apply_fable5_layout.py`.
+`config/layout.json`'a uygulandı: `scripts/apply_fable5_layout.py` (Aralık 2026'da
+kaldırıldı; yerini `scripts/build_layout.py` aldı, bkz. §28).
 Geçiş öncesi yedek: `config/layout.json.bak_pre_fable5_20260610`.
 
 **Kritik bulgu — repo iç çelişkisi:** sim'in layout.json'u v4 harf dizilimi
