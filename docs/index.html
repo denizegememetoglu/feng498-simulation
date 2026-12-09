@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SE Manisa Ambar — CAD-fidelity 3D (FENG 498)</title>
+<title>Warehouse rack layout · FENG 498</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { overflow: hidden; background: #eef2f6; font-family: 'Segoe UI', sans-serif; touch-action: none; }
@@ -54,13 +54,13 @@ canvas { display: block; }
 <body>
 
 <div id="hud">
-  <h2>SE MANISA AMBAR — CAD 3D</h2>
+  <h2>Warehouse rack layout</h2>
   <div><span class="lbl">Rack rows: </span><span class="val" id="hud-rows">—</span></div>
   <div><span class="lbl">Bay segments: </span><span class="val" id="hud-bays">—</span></div>
   <div><span class="lbl">Labels: </span><span class="val" id="hud-labels">—</span></div>
-  <div><span class="lbl">Source: </span><span class="val">SE Manisa Ambar Rafları.dwg</span></div>
-  <div class="src">Geometry: DWG CAD + 11 rack PDFs<br/>
-    Sim viewer: <a href="./sim_v2.html">sim_v2.html</a> (M2 playback + dashboard)
+  <div><span class="lbl">Source: </span><span class="val">plant rack drawings</span></div>
+  <div class="src">Earlier layout-only viewer.<br/>
+    Simulation viewer: <a href="./sim_v2.html">sim_v2.html</a> (playback and dashboards)
   </div>
 </div>
 
@@ -71,7 +71,7 @@ canvas { display: block; }
   <div><span class="sw" style="background:#c8a070"></span>Carton</div>
   <div><span class="sw" style="background:#fbbf24"></span>KITTING zone</div>
   <div><span class="sw" style="background:#fde68a"></span>PUTAWAY zone</div>
-  <div><span class="sw" style="background:#dc2626"></span>ÇÖP KOVASI</div>
+  <div><span class="sw" style="background:#dc2626"></span>Waste bin</div>
   <div><span class="sw" style="background:#22c55e"></span>Flow arrows</div>
 </div>
 
@@ -86,8 +86,8 @@ canvas { display: block; }
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
   }
 }
 </script>
@@ -398,7 +398,7 @@ const geos = {
 };
 
 function cadToWorld(x, y) {
-  return new THREE.Vector3((x - center.x) * UNIT, 0, (y - center.y) * UNIT);
+  return new THREE.Vector3((center.x - x) * UNIT, 0, (y - center.y) * UNIT);   // east = -X, north = +Z (not mirrored)
 }
 
 function addBox(parent, geom, mat, pos, scale, name, castShadow = true) {
@@ -712,10 +712,12 @@ function setIsoView() {
   controls.update();
 }
 function setTopView() {
+  // Straight down from above, north up and east to the right, as in the
+  // drawing. (The scene used to be built mirrored and viewed from below.)
   camera.up.set(0, 0, 1);
-  controls.minPolarAngle = Math.PI;
-  controls.maxPolarAngle = Math.PI;
-  camera.position.set(0, -60, 0);
+  controls.minPolarAngle = 0;
+  controls.maxPolarAngle = 0;
+  camera.position.set(0, 60, 0);
   controls.target.set(0, 0, 0);
   controls.update();
 }
