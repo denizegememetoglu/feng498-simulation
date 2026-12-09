@@ -791,6 +791,73 @@ Kullanılmayan veri yok; her kaynağın tezdeki rolü yukarıda izlenebilir.
 
 ---
 
+## 27. Corrections after submission (December 2026)
+
+A review of the code after submission found the defects below. Sections 1 to 26
+are left as they were written, so any result figure quoted in them belongs to
+the earlier run. The current figures are in the README and in `docs/data/`.
+
+### 27.1 Line-aware policy: material to line join
+
+`LineAwareSlottingPolicy` received a material to line map built from the SAP
+MRP-controller descriptions (§14, §17, §26). Those descriptions never equal a
+line name in `config/layout.json` `production_lines` (F400, MCSET, PREMSET,
+SM6-36), so every lookup fell back to the central kitting point and the policy
+was a "nearest hand-reachable slot to the centre" rule. The map is now built
+from the dispatch records: a material belongs to the line that orders it most
+often (`src/main.py`, `_load_material_lines`). Of the 1,664 picked rack
+materials, 1,134 are slotted from their line's kitting point and 530 from the
+central point, because their line has no kitting point in the layout. Both
+counts are written to the run summary as `materials_slotted_by_line` and
+`materials_slotted_centrally`.
+
+### 27.2 Travel-distance policy: sort key
+
+The sort key was `picks.get(material, consumption)`: a material absent from the
+dispatch records was ranked by its consumption in units, on the same scale as
+pick counts. Unpicked materials with a large unit consumption therefore took
+the slots nearest the kitting area ahead of the most-picked ones. The key is
+now `(picks, consumption)`, with zero picks for a material that is not in the
+dispatch records.
+
+### 27.3 Rack access side
+
+`access_point_for_position` offered both faces of a rack for every position and
+kept the nearer one, so `kit_corridor_side` and `rt_aisle_side` (§4) had no
+effect on routing. The declared side is now the only one used when it has a
+valid access point. Both faces are tried only when it has none. Route
+validation after the change: 0 issues, 14 warnings, 82 routes checked.
+
+### 27.4 Statistics
+
+- The replications are paired across policies by common random numbers (§24),
+  but the policies were compared with one-way ANOVA, Tukey HSD and Welch tests,
+  which assume independent samples. `src/analyze.py` now also reports a
+  randomized-block ANOVA (replication as block) and paired t-tests for every
+  pair of policies with Holm adjustment. The earlier tests stay in the output.
+- Reach-truck and operator utilization were scored "higher is better" when
+  naming the best policy per KPI. They are now "lower is better": the same
+  orders done with less resource time.
+
+### 27.5 Known and not changed
+
+- Orders still in the system at the end of a replication are not recorded
+  (`orders_started - orders_total`, §24). Corrected run, 20 replications:
+  line-aware 33, Actual SAP 297, Double ABC 348, heuristic 359, Usage-based
+  ABC 384, travel-distance 499, out of 40,052 started.
+- The SAP bin codes carry no level. `RealBaselinePolicy` uses the lowest free
+  level of the recorded bay and position.
+- 234 hand-reachable positions (levels 0 to 2 on the truck-aisle side of racks
+  H, I, J and U) are in none of the three level pools used by the heuristic and
+  ABC policies. The line-aware policy uses them.
+- The travel mode is part of the route cache key and selects the access side,
+  but the path search is the same for operators and reach trucks, so a truck
+  can be routed through a kitting corridor.
+- `config/layout.json` and `config/rack_mapping_dwg_to_sap.json` are unchanged.
+  Their hashes are pinned in `docs/data/run_manifest.json`.
+
+---
+
 ## How to update after the May 4 visit
 
 1. Open `config/layout.json`.
