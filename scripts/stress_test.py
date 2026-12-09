@@ -17,6 +17,7 @@ os.chdir(ROOT)
 from src import config
 from src.data_loader import preprocess
 from src.main import _instantiate_policy
+from src.mirror import mirror
 from src.simulation import WarehouseSimulation
 from src.slotting import ALL_POLICIES
 from src.warehouse import Warehouse
@@ -61,6 +62,7 @@ def main():
                "seeds": SEEDS, "results": results}
     with open("output/stress_test.json", "w") as f:
         json.dump(payload, f, indent=2)
+    mirror("stress_test.json")
     print("-> output/stress_test.json")
 
 

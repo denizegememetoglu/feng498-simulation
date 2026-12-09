@@ -33,6 +33,7 @@ from scipy import stats
 
 from src import config
 from src.data_loader import decode_storage_bin, preprocess
+from src.mirror import mirror
 from src.warehouse import Warehouse
 from src.simulation import WarehouseSimulation
 from src.slotting import RealBaselinePolicy
@@ -738,6 +739,7 @@ def run_validation(
         for n in report["notes"]:
             f.write(f"  - {n}\n")
 
+    mirror("validation_report.json", "validation_report.txt")
     print("\nReport written to output/validation_report.{json,txt}")
     if chi:
         print(f"  Chi-square p = {chi['p_value']:.4f}")

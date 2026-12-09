@@ -30,6 +30,8 @@ import statistics
 
 from scipy import stats
 
+from src.mirror import mirror
+
 
 # KPIs we report on. Each entry: key in the per-rep dict + a direction
 # ("lower" or "higher" is better) for the verdict text.
@@ -471,6 +473,7 @@ def run_analysis(reps_path: str = "output/replications.json") -> dict:
     with open("output/policy_stats.json", "w") as f:
         json.dump(report, f, indent=2)
     write_text_report(report, "output/policy_stats.txt")
+    mirror("policy_stats.json")
     print("Wrote output/policy_stats.{json,txt}")
     # Quick stdout summary
     for key, block in report["metrics"].items():

@@ -18,6 +18,7 @@ from src.slotting import (ALL_POLICIES, LineAwareSlottingPolicy,
                           RealBaselinePolicy, TravelDistancePolicy)
 from src.visualize import compare_policies, plot_prep_time_distribution
 from src.recorder import TimelineRecorder
+from src.mirror import mirror
 
 
 def _instantiate_policy(policy_cls, data):
@@ -348,35 +349,29 @@ def _mirror_web_outputs():
 
     The simulation source of truth stays in output/. docs/data is a
     static-browser mirror only, so stale dashboard numbers do not silently beat
-    freshly generated KPIs.
+    freshly generated KPIs. The steps that run after this one (analyze,
+    validate, sensitivity, stress test) mirror their own files.
+
+    The per-policy exports of the Actual-SAP baseline are deliberately not
+    mirrored: they spell out the partner's real bin assignment.
     """
-    files = [
+    mirror(
         "policy_summary.json",
-        "policy_stats.json",
         "kpi_by_replication.csv",
-        "validation_report.json",
-        "validation_report.txt",
         "preprocess_stats.json",
         "replications.json",
         "run_manifest.json",
         "bin_validation_errors.csv",
         "baseline_heuristic_picks_per_rack.csv",
-        "baseline_actual_sap_picks_per_rack.csv",
         "usage-based_abc_picks_per_rack.csv",
         "double_abc_picks_per_rack.csv",
         "travel-distance_optimized_picks_per_rack.csv",
         "line-aware_slotting_picks_per_rack.csv",
-        # X14 re-slotting table in the viewer joins these two.
-        "baseline_actual_sap_picks_per_material.csv",
         "travel-distance_optimized_picks_per_material.csv",
         "line-aware_slotting_picks_per_material.csv",
-    ]
-    for base in ("docs/data",):
-        os.makedirs(base, exist_ok=True)
-        for name in files:
-            src = os.path.join("output", name)
-            if os.path.exists(src):
-                shutil.copyfile(src, os.path.join(base, name))
+    )
+    # The viewer reads the simulation layout from docs/layout.json.
+    shutil.copyfile(config.LAYOUT_FILE, "docs/layout.json")
     timeline_files = [
         name for name in os.listdir("output")
         if name.startswith("sim_timeline_") and name.endswith(".jsonl")

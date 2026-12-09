@@ -29,6 +29,7 @@ import matplotlib.pyplot as plt
 from src import config
 from src.data_loader import preprocess
 from src.main import run_policy
+from src.mirror import DOCS_FIGURES, mirror
 from src.slotting import HeuristicBaselinePolicy
 
 
@@ -255,6 +256,9 @@ def main():
     for (k, label, _dir) in KPI_KEYS:
         plot_tornado(results, k, label,
                      f"output/sensitivity_tornado_{k}.png")
+    mirror("sensitivity.json")
+    mirror(*(f"sensitivity_tornado_{k}.png" for k, _label, _dir in KPI_KEYS),
+           dest_dir=DOCS_FIGURES)
     print("\nDone. See output/sensitivity.{json,txt} and tornado PNGs.")
 
 
