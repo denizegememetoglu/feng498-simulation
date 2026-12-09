@@ -3,9 +3,8 @@
 Writes output/<safe_name>_assignments.csv with one row per assigned
 material: material_id, position_id, rack, bay, level, needs_rt,
 zwm92_picks. Assignment is deterministic per policy, so this is the
-same placement every replication uses. The viewer's X14 re-slotting
-panel joins the Actual-SAP and Line-aware files to produce the
-actionable move list.
+same placement every replication uses. The files stay in output/: they
+list partner material numbers and nothing in the viewer reads them.
 """
 
 import csv

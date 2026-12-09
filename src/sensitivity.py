@@ -93,7 +93,7 @@ KPI_KEYS = [
     ("avg_lead_time",     "Avg lead time (min/order)", "lower"),
     ("avg_walk_distance", "Avg walk distance (m/order)", "lower"),
     ("orders_completed",  "Orders completed",          "higher"),
-    ("reach_truck_utilization", "RT utilization",     "higher"),
+    ("reach_truck_utilization", "RT utilization",     "lower"),
 ]
 
 # Reps per sensitivity run. Lower than the headline N=20 to stay tractable
