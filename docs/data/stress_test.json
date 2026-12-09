@@ -10,73 +10,73 @@
     "Baseline (Actual SAP)": {
       "reps": [
         {
-          "avg_lead_time": 28.846522500057535,
-          "avg_total_wait": 24.634501681238476,
-          "reach_truck_utilization": 0.39643007259877194,
-          "throughput_orders_per_day": 672.6956521739131,
+          "avg_lead_time": 29.966816397130128,
+          "avg_total_wait": 25.660519352594953,
+          "reach_truck_utilization": 0.4244741799933956,
+          "throughput_orders_per_day": 671.6521739130435,
           "orders_started": 2113,
-          "orders_completed": 1934
+          "orders_completed": 1931
         },
         {
-          "avg_lead_time": 47.39936787230783,
-          "avg_total_wait": 43.23866724252958,
-          "reach_truck_utilization": 0.5015208044577677,
-          "throughput_orders_per_day": 885.2173913043479,
+          "avg_lead_time": 48.86612306947002,
+          "avg_total_wait": 44.634695399730255,
+          "reach_truck_utilization": 0.5454729422816955,
+          "throughput_orders_per_day": 883.8260869565217,
           "orders_started": 2820,
-          "orders_completed": 2545
+          "orders_completed": 2541
         },
         {
-          "avg_lead_time": 26.137047108531384,
-          "avg_total_wait": 21.929898669950504,
-          "reach_truck_utilization": 0.3884265726474801,
+          "avg_lead_time": 27.870262674890828,
+          "avg_total_wait": 23.55764269412152,
+          "reach_truck_utilization": 0.42628984013517324,
           "throughput_orders_per_day": 676.1739130434783,
           "orders_started": 2107,
           "orders_completed": 1944
         }
       ],
       "mean": {
-        "avg_lead_time": 34.12764582696558,
-        "avg_total_wait": 29.934355864572854,
-        "reach_truck_utilization": 0.4287924832346732,
-        "throughput_orders_per_day": 744.695652173913,
+        "avg_lead_time": 35.56773404716366,
+        "avg_total_wait": 31.284285815482246,
+        "reach_truck_utilization": 0.4654123208034215,
+        "throughput_orders_per_day": 743.8840579710145,
         "orders_started": 2346.6666666666665,
-        "orders_completed": 2141.0
+        "orders_completed": 2138.6666666666665
       }
     },
     "Line-aware Slotting": {
       "reps": [
         {
-          "avg_lead_time": 10.889263699764745,
-          "avg_total_wait": 8.09772303767003,
-          "reach_truck_utilization": 0.021768479671629638,
+          "avg_lead_time": 4.95795396059637,
+          "avg_total_wait": 3.094559452909868,
+          "reach_truck_utilization": 0.021480943978796126,
           "throughput_orders_per_day": 681.0434782608696,
           "orders_started": 2113,
           "orders_completed": 1958
         },
         {
-          "avg_lead_time": 18.691509437609746,
-          "avg_total_wait": 15.799883986413164,
-          "reach_truck_utilization": 0.03208460150396723,
-          "throughput_orders_per_day": 909.5652173913044,
+          "avg_lead_time": 7.284573072737165,
+          "avg_total_wait": 5.4036333838412345,
+          "reach_truck_utilization": 0.034109985486108434,
+          "throughput_orders_per_day": 933.2173913043479,
           "orders_started": 2820,
-          "orders_completed": 2615
+          "orders_completed": 2683
         },
         {
-          "avg_lead_time": 10.781777389224665,
-          "avg_total_wait": 7.912810532102476,
-          "reach_truck_utilization": 0.018322863266932016,
+          "avg_lead_time": 5.387325710819105,
+          "avg_total_wait": 3.4270044539527116,
+          "reach_truck_utilization": 0.01826005963210609,
           "throughput_orders_per_day": 676.1739130434783,
           "orders_started": 2107,
           "orders_completed": 1944
         }
       ],
       "mean": {
-        "avg_lead_time": 13.454183508866386,
-        "avg_total_wait": 10.603472518728557,
-        "reach_truck_utilization": 0.02405864814750963,
-        "throughput_orders_per_day": 755.5942028985506,
+        "avg_lead_time": 5.876617581384213,
+        "avg_total_wait": 3.975065763567938,
+        "reach_truck_utilization": 0.02461699636567022,
+        "throughput_orders_per_day": 763.4782608695654,
         "orders_started": 2346.6666666666665,
-        "orders_completed": 2172.3333333333335
+        "orders_completed": 2195.0
       }
     }
   }

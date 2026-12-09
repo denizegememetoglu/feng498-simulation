@@ -153,44 +153,44 @@
       "U"
     ],
     "observed": [
-      248,
-      107,
-      136,
-      260,
-      314,
-      100,
-      526,
-      149,
+      251,
       119,
-      50,
-      35
+      153,
+      283,
+      309,
+      139,
+      504,
+      147,
+      51,
+      55,
+      32
     ],
     "expected": [
-      130.99,
-      84.29,
-      128.05,
-      307.11,
-      676.5,
-      176.84,
-      331.42,
-      150.8,
-      16.55,
-      24.85,
-      16.61
+      130.93,
+      84.25,
+      127.99,
+      306.96,
+      676.17,
+      176.75,
+      331.26,
+      150.72,
+      16.54,
+      24.83,
+      16.6
     ],
-    "chi_square": 1140.219316066378,
-    "p_value": 1.1251132020901211e-238,
-    "cramers_v": 0.2362,
+    "chi_square": 551.5220161081518,
+    "p_value": 4.234073902017396e-112,
+    "cramers_v": 0.1643,
     "dof": 10,
     "cochran_low_cells": [],
     "cochran_warning": null,
     "pooled": null
   },
   "t_test_per_material": {
-    "n_materials_paired": 925,
-    "t_statistic": 8.753654208378537,
-    "p_value": 9.688237831544638e-18,
-    "mean_log_diff": 0.31625204922379724
+    "n_materials_paired": 924,
+    "t_statistic": 8.778088411031684,
+    "p_value": 7.942829494093728e-18,
+    "mean_log_diff": 0.3171480708035127
   },
   "daily_volume_check": {
     "status": "INFO",
@@ -205,10 +205,10 @@
     "per_policy": {
       "Baseline (Heuristic)": {
         "n": 20,
-        "throughput_mean": 398.4,
+        "throughput_mean": 398.1,
         "throughput_ci95": [
-          377.6,
-          419.1
+          377.5,
+          418.8
         ],
         "arrivals_per_day_mean": 400.5,
         "volume_vs_zwm92_rel_err": 0.011
@@ -225,30 +225,30 @@
       },
       "Usage-based ABC": {
         "n": 20,
-        "throughput_mean": 398.4,
+        "throughput_mean": 398.1,
         "throughput_ci95": [
-          377.6,
-          419.2
+          377.4,
+          418.7
         ],
         "arrivals_per_day_mean": 400.5,
         "volume_vs_zwm92_rel_err": 0.011
       },
       "Double ABC": {
         "n": 20,
-        "throughput_mean": 398.4,
+        "throughput_mean": 398.2,
         "throughput_ci95": [
-          377.7,
-          419.1
+          377.5,
+          418.9
         ],
         "arrivals_per_day_mean": 400.5,
         "volume_vs_zwm92_rel_err": 0.011
       },
       "Travel-distance Optimized": {
         "n": 20,
-        "throughput_mean": 396.2,
+        "throughput_mean": 397.0,
         "throughput_ci95": [
-          376.0,
-          416.4
+          376.6,
+          417.4
         ],
         "arrivals_per_day_mean": 400.5,
         "volume_vs_zwm92_rel_err": 0.011
