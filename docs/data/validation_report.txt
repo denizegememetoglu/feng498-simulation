@@ -21,12 +21,12 @@ Chi-square (restricted to SAP-decoded materials [headline]):
 
 Chi-square (all sim picks vs SAP-decoded (biased)):
   racks tested: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'U']
-  observed     = [251, 119, 153, 283, 309, 139, 504, 147, 51, 55, 32]
+  observed     = [269, 110, 140, 296, 298, 120, 519, 160, 39, 71, 21]
   expected     = [130.93, 84.25, 127.99, 306.96, 676.17, 176.75, 331.26, 150.72, 16.54, 24.83, 16.6]
-  chi-square   = 551.522
+  chi-square   = 609.173
   dof          = 10
   p-value      = 0.0000
-  Cramér's V   = 0.164 (small effect; with n in the hundreds the test has power to reject for even small shape deviations)
+  Cramér's V   = 0.173 (small effect; with n in the hundreds the test has power to reject for even small shape deviations)
   verdict      = REJECT H0 (distributions differ)
 
 Paired t-test (log daily picks per material):
@@ -44,9 +44,9 @@ Daily volume calibration (sim vs ZWM92 actual):
 Replication CI check (multi-rep throughput vs ZWM92):
   status   = PASS
   Baseline (Actual SAP): simulated arrivals/day within 1.1% of ZWM92 actual (396)
-  Baseline (Heuristic): throughput 398.1/day CI95 [377.5, 418.8] (n=20)
+  Baseline (Heuristic): throughput 398.2/day CI95 [377.5, 418.8] (n=20)
   Baseline (Actual SAP): throughput 398.5/day CI95 [377.7, 419.3] (n=20)
-  Usage-based ABC: throughput 398.1/day CI95 [377.4, 418.7] (n=20)
+  Usage-based ABC: throughput 398.1/day CI95 [377.4, 418.8] (n=20)
   Double ABC: throughput 398.2/day CI95 [377.5, 418.9] (n=20)
   Travel-distance Optimized: throughput 397.0/day CI95 [376.6, 417.4] (n=20)
   Line-aware Slotting: throughput 398.6/day CI95 [377.8, 419.4] (n=20)

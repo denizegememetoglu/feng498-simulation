@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "run_id": "20261209T205719Z",
+  "run_id": "20261209T214758Z",
   "status": "complete",
-  "started_at_utc": "2026-12-09T20:57:19.778918+00:00",
-  "updated_at_utc": "2026-12-09T21:15:18.259006+00:00",
+  "started_at_utc": "2026-12-09T21:47:58.601113+00:00",
+  "updated_at_utc": "2026-12-09T22:01:08.075779+00:00",
   "git": {
-    "sha": "d3c9f553313e1afcee90e9940d453f5ca33395f8",
+    "sha": "241f178250efdfd46d1021e4015b9fe8d0f24da2",
     "dirty": false
   },
   "parameters": {
@@ -39,11 +39,11 @@
     "validation_scope": "sample",
     "validated_routes": 82,
     "issues": 0,
-    "warnings": 14
+    "warnings": 13
   },
   "file_hashes": {
     "data/Malzeme Girişleri_010126-170326.xlsx": "3e8defa6f58debc0953958626583ecce0d71c0381dde7036bdaa5804ed886f26",
-    "config/layout.json": "344f3a3ab0dce748bf1702a8c88fcf4622e9b312c8aeca1a3d7b65bf69018a04",
+    "config/layout.json": "77c61124dfcd75e30e01ec056180ac9aa14ac814a154c4fb7e765bb17a7dadb5",
     "config/rack_mapping_dwg_to_sap.json": "d2feaf0114c2e572b0af751edb8f3eaebf84f6710d4d777eaebadc0948de0d9c",
     "output/zwm92_summary.json": "e288ae702935c78ef12a515abd2d567788bbc126585cee02d955cf6b266b5765",
     "output/zwm92_orders.json": "cf5c9f7fdbd388df56fe007ee0e322ee10471a438ca95a9b18873a265bd0b94e",

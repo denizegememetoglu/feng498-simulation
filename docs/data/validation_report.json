@@ -43,10 +43,10 @@
   "route_model": {
     "status": "WARN",
     "issues_count": 0,
-    "warnings_count": 14,
+    "warnings_count": 13,
     "validation_scope": "sample",
     "validated_routes": 82,
-    "overlapping_rack_geometry_count": 1,
+    "overlapping_rack_geometry_count": 0,
     "debug_json": "output/route_debug.json",
     "notes": [
       "Simulation routes use rack bodies + explicit blocked_zones as blockers.",
@@ -153,17 +153,17 @@
       "U"
     ],
     "observed": [
-      251,
-      119,
-      153,
-      283,
-      309,
-      139,
-      504,
-      147,
-      51,
-      55,
-      32
+      269,
+      110,
+      140,
+      296,
+      298,
+      120,
+      519,
+      160,
+      39,
+      71,
+      21
     ],
     "expected": [
       130.93,
@@ -178,9 +178,9 @@
       24.83,
       16.6
     ],
-    "chi_square": 551.5220161081518,
-    "p_value": 4.234073902017396e-112,
-    "cramers_v": 0.1643,
+    "chi_square": 609.1728205364014,
+    "p_value": 1.90614392254257e-124,
+    "cramers_v": 0.1727,
     "dof": 10,
     "cochran_low_cells": [],
     "cochran_warning": null,
@@ -205,7 +205,7 @@
     "per_policy": {
       "Baseline (Heuristic)": {
         "n": 20,
-        "throughput_mean": 398.1,
+        "throughput_mean": 398.2,
         "throughput_ci95": [
           377.5,
           418.8
@@ -228,7 +228,7 @@
         "throughput_mean": 398.1,
         "throughput_ci95": [
           377.4,
-          418.7
+          418.8
         ],
         "arrivals_per_day_mean": 400.5,
         "volume_vs_zwm92_rel_err": 0.011

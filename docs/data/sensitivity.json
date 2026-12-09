@@ -1,9 +1,9 @@
 {
   "baseline": {
-    "avg_lead_time": 16.295322524843257,
-    "avg_walk_distance": 118.84228283859294,
+    "avg_lead_time": 16.29392974408329,
+    "avg_walk_distance": 117.3416437509359,
     "orders_completed": 1789.4,
-    "reach_truck_utilization": 0.24540706848669988
+    "reach_truck_utilization": 0.24907733229568635
   },
   "perturbations": {
     "OPERATOR_WALK_SPEED_M_PER_MIN": {
@@ -15,31 +15,31 @@
         "low": {
           "value": 40.0,
           "kpis": {
-            "avg_lead_time": 20.356431623626616,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 20.37617378211174,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.24525501863782057
+            "reach_truck_utilization": 0.24869392721096523
           },
           "delta_pct": {
-            "avg_lead_time": 24.9219313860891,
+            "avg_lead_time": 25.053772184765975,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": -0.06195821897752546
+            "reach_truck_utilization": -0.15393013936168704
           }
         },
         "high": {
           "value": 60.0,
           "kpis": {
-            "avg_lead_time": 13.928096079278241,
-            "avg_walk_distance": 118.87406107834153,
+            "avg_lead_time": 13.932335368645257,
+            "avg_walk_distance": 117.3732252288816,
             "orders_completed": 1789.6,
-            "reach_truck_utilization": 0.24579341786791764
+            "reach_truck_utilization": 0.24933880624890037
           },
           "delta_pct": {
-            "avg_lead_time": -14.527030330059617,
-            "avg_walk_distance": 0.026739842915799547,
+            "avg_lead_time": -14.493706628970727,
+            "avg_walk_distance": 0.026914126081893235,
             "orders_completed": 0.011176930814788091,
-            "reach_truck_utilization": 0.15743205100007074
+            "reach_truck_utilization": 0.10497701689835712
           }
         }
       }
@@ -53,31 +53,31 @@
         "low": {
           "value": 80.0,
           "kpis": {
-            "avg_lead_time": 17.054919288430504,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 17.019390437648052,
+            "avg_walk_distance": 117.34164375093589,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.2703732823531311
+            "reach_truck_utilization": 0.27397975972213096
           },
           "delta_pct": {
-            "avg_lead_time": 4.6614404988253115,
-            "avg_walk_distance": 0.0,
+            "avg_lead_time": 4.452337189119125,
+            "avg_walk_distance": -1.2110666137731397e-14,
             "orders_completed": 0.0,
-            "reach_truck_utilization": 10.173388248506894
+            "reach_truck_utilization": 9.997869816945956
           }
         },
         "high": {
           "value": 120.0,
           "kpis": {
-            "avg_lead_time": 15.800808245715839,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 15.806428374567314,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.2288892790203847
+            "reach_truck_utilization": 0.23244819296883037
           },
           "delta_pct": {
-            "avg_lead_time": -3.03470077608774,
+            "avg_lead_time": -2.9919201639678015,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": -6.730771679956883
+            "reach_truck_utilization": -6.676295740599581
           }
         }
       }
@@ -91,31 +91,31 @@
         "low": {
           "value": 0.2,
           "kpis": {
-            "avg_lead_time": 14.79894060734912,
-            "avg_walk_distance": 118.87406107834153,
+            "avg_lead_time": 14.78039944686792,
+            "avg_walk_distance": 117.3732252288816,
             "orders_completed": 1789.6,
-            "reach_truck_utilization": 0.2185602317092451
+            "reach_truck_utilization": 0.2217215086565451
           },
           "delta_pct": {
-            "avg_lead_time": -9.182892300614531,
-            "avg_walk_distance": 0.026739842915799547,
+            "avg_lead_time": -9.288921217823273,
+            "avg_walk_distance": 0.026914126081893235,
             "orders_completed": 0.011176930814788091,
-            "reach_truck_utilization": -10.939716179735782
+            "reach_truck_utilization": -10.98286358979725
           }
         },
         "high": {
           "value": 0.3,
           "kpis": {
-            "avg_lead_time": 17.915938360373378,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 17.960814274348717,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.272247269625242
+            "reach_truck_utilization": 0.27662428593743293
           },
           "delta_pct": {
-            "avg_lead_time": 9.945282353628707,
+            "avg_lead_time": 10.230095234519547,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": 10.937012248282791
+            "reach_truck_utilization": 11.059598795222707
           }
         }
       }
@@ -129,31 +129,31 @@
         "low": {
           "value": 0.08800000000000001,
           "kpis": {
-            "avg_lead_time": 16.15395873004164,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 16.148610248169234,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.2433604258498608
+            "reach_truck_utilization": 0.24710170741234494
           },
           "delta_pct": {
-            "avg_lead_time": -0.8675114873369246,
+            "avg_lead_time": -0.8918627869180809,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": -0.833978682627061
+            "reach_truck_utilization": -0.7931773096863315
           }
         },
         "high": {
           "value": 0.132,
           "kpis": {
-            "avg_lead_time": 16.419138753772376,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 16.412513939887013,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.24755191063982612
+            "reach_truck_utilization": 0.2514131851692814
           },
           "delta_pct": {
-            "avg_lead_time": 0.7598268076029375,
+            "avg_lead_time": 0.727781435579004,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": 0.8739936328453735
+            "reach_truck_utilization": 0.9378022689042227
           }
         }
       }
@@ -167,31 +167,31 @@
         "low": {
           "value": 0.09040000000000001,
           "kpis": {
-            "avg_lead_time": 16.06102481126352,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 16.06206253732152,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.2457789348439377
+            "reach_truck_utilization": 0.24905569429730348
           },
           "delta_pct": {
-            "avg_lead_time": -1.4378218855290361,
+            "avg_lead_time": -1.423028148540816,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": 0.15153041822753155
+            "reach_truck_utilization": -0.008687261174445352
           }
         },
         "high": {
           "value": 0.1356,
           "kpis": {
-            "avg_lead_time": 16.497767132535223,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 16.515478940549944,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.24528568909610107
+            "reach_truck_utilization": 0.24910486657462164
           },
           "delta_pct": {
-            "avg_lead_time": 1.242347964474629,
+            "avg_lead_time": 1.359703889401535,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": -0.04946042970452841
+            "reach_truck_utilization": 0.011054510132058337
           }
         }
       }
@@ -205,31 +205,31 @@
         "low": {
           "value": 0.0816,
           "kpis": {
-            "avg_lead_time": 16.262325568484286,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 16.285269230785833,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.24547726097446765
+            "reach_truck_utilization": 0.24914396827854507
           },
           "delta_pct": {
-            "avg_lead_time": -0.20249342293572534,
+            "avg_lead_time": -0.05315177758515689,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": 0.028602471885022938
+            "reach_truck_utilization": 0.02675313014016669
           }
         },
         "high": {
           "value": 0.12239999999999998,
           "kpis": {
-            "avg_lead_time": 16.286090642113216,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 16.31382039889081,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.2455452888324067
+            "reach_truck_utilization": 0.24913078641401554
           },
           "delta_pct": {
-            "avg_lead_time": -0.056653574766422236,
+            "avg_lead_time": 0.12207401848375427,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": 0.05632288693196698
+            "reach_truck_utilization": 0.021460852272872148
           }
         }
       }
@@ -243,31 +243,31 @@
         "low": {
           "value": 0.09040000000000001,
           "kpis": {
-            "avg_lead_time": 16.094202430699468,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 16.073437098169588,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.24524933186062278
+            "reach_truck_utilization": 0.24904879965612625
           },
           "delta_pct": {
-            "avg_lead_time": -1.2342197820090322,
+            "avg_lead_time": -1.3532195693538411,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": -0.06427550235198184
+            "reach_truck_utilization": -0.011455333689789663
           }
         },
         "high": {
           "value": 0.1356,
           "kpis": {
-            "avg_lead_time": 16.48457812275456,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 16.47564004728583,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.24541561985618024
+            "reach_truck_utilization": 0.24907755162627757
           },
           "delta_pct": {
-            "avg_lead_time": 1.161410568111001,
+            "avg_lead_time": 1.1152024469021824,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": 0.003484565270711409
+            "reach_truck_utilization": 8.805722672364344e-05
           }
         }
       }
@@ -281,31 +281,31 @@
         "low": {
           "value": 0.32000000000000006,
           "kpis": {
-            "avg_lead_time": 15.998486471744329,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 15.969486489715806,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.24558500295789334
+            "reach_truck_utilization": 0.2490721871053036
           },
           "delta_pct": {
-            "avg_lead_time": -1.8216028105389335,
+            "avg_lead_time": -1.9911909494104514,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": 0.07250584601767784
+            "reach_truck_utilization": -0.0020656999717024852
           }
         },
         "high": {
           "value": 0.48,
           "kpis": {
-            "avg_lead_time": 16.565686959630458,
-            "avg_walk_distance": 118.84228283859294,
+            "avg_lead_time": 16.599540023000948,
+            "avg_walk_distance": 117.3416437509359,
             "orders_completed": 1789.4,
-            "reach_truck_utilization": 0.24569147323704366
+            "reach_truck_utilization": 0.24917580950074386
           },
           "delta_pct": {
-            "avg_lead_time": 1.6591536275211056,
+            "avg_lead_time": 1.8756081787368255,
             "avg_walk_distance": 0.0,
             "orders_completed": 0.0,
-            "reach_truck_utilization": 0.11589101817545604
+            "reach_truck_utilization": 0.03953679933451644
           }
         }
       }
@@ -319,31 +319,31 @@
         "low": {
           "value": 4.288771735109139,
           "kpis": {
-            "avg_lead_time": 20.69580061913097,
-            "avg_walk_distance": 118.61455915963262,
-            "orders_completed": 2251,
-            "reach_truck_utilization": 0.30573663261816686
+            "avg_lead_time": 20.71362833833707,
+            "avg_walk_distance": 116.94310126369095,
+            "orders_completed": 2252,
+            "reach_truck_utilization": 0.31064107656161144
           },
           "delta_pct": {
-            "avg_lead_time": 27.004547394375926,
-            "avg_walk_distance": -0.19161839836887193,
-            "orders_completed": 25.79635632055437,
-            "reach_truck_utilization": 24.583466362028037
+            "avg_lead_time": 27.124816810129417,
+            "avg_walk_distance": -0.3396428365115467,
+            "orders_completed": 25.852240974628362,
+            "reach_truck_utilization": 24.716718979807094
           }
         },
         "high": {
           "value": 6.433157602663707,
           "kpis": {
-            "avg_lead_time": 14.066864588423076,
-            "avg_walk_distance": 117.60077098652782,
+            "avg_lead_time": 14.020867840684417,
+            "avg_walk_distance": 116.18967293106353,
             "orders_completed": 1455.4,
-            "reach_truck_utilization": 0.19870493320798488
+            "reach_truck_utilization": 0.20152818800426964
           },
           "delta_pct": {
-            "avg_lead_time": -13.675445410931603,
-            "avg_walk_distance": -1.0446718309436132,
+            "avg_lead_time": -13.950360282020208,
+            "avg_walk_distance": -0.9817237794260802,
             "orders_completed": -18.66547446071309,
-            "reach_truck_utilization": -19.03047681825272
+            "reach_truck_utilization": -19.09011303966025
           }
         }
       }

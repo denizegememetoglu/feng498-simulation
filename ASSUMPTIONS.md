@@ -843,9 +843,10 @@ validation after the change: 0 issues, 14 warnings, 82 routes checked.
 ### 27.5 Known and not changed
 
 - Orders still in the system at the end of a replication are not recorded
-  (`orders_started - orders_total`, §24). Corrected run, 20 replications:
-  line-aware 33, Actual SAP 297, Double ABC 348, heuristic 359, Usage-based
-  ABC 384, travel-distance 499, out of 40,052 started.
+  (`orders_started - orders_total`, §24). Published run (with the layout of
+  section 28), 20 replications: line-aware 30, Actual SAP 281, heuristic 346,
+  Double ABC 351, Usage-based ABC 388, travel-distance 506, out of 40,052
+  started.
 - The SAP bin codes carry no level. `RealBaselinePolicy` uses the lowest free
   level of the recorded bay and position.
 - 234 hand-reachable positions (levels 0 to 2 on the truck-aisle side of racks
@@ -854,17 +855,120 @@ validation after the change: 0 issues, 14 warnings, 82 routes checked.
 - The travel mode is part of the route cache key and selects the access side,
   but the path search is the same for operators and reach trucks, so a truck
   can be routed through a kitting corridor.
-- `config/layout.json` and `config/rack_mapping_dwg_to_sap.json` are unchanged.
-  Their hashes are pinned in `docs/data/run_manifest.json`.
+- These corrections leave `config/layout.json` and
+  `config/rack_mapping_dwg_to_sap.json` as they were. Section 28 then rebuilt
+  the rack geometry of the layout. The hashes of both files as used for the
+  published run are pinned in `docs/data/run_manifest.json`.
+
+## 28. Rack layout read from the drawing (December 2026)
+
+Until now the rack segments in `config/layout.json` were placed by hand from the
+floor plan and the rack PDFs (sections 1 to 7, 18 and 25) and tied to the
+drawing by a fixed affine, `sim_x = -0.010998 cad_y + 53.5266`,
+`sim_y = 0.009868 cad_x - 17.4013`. Against the drawing that layout was about
+10% too long across the rack rows and 1.3% too short along them. Bays were
+spaced evenly between the two end points of a segment, racks were 1.30 m deep,
+and the north cap of rack U overlapped the rest of U and stood partly outside
+the building box.
+
+### 28.1 Extraction
+
+`scripts/extract_dwg.py` reads the drawing, converted to DXF with LibreDWG
+0.13.3 `dwg2dxf`, into `config/dwg_geometry.json`. The drawing is in
+centimetres although the DXF header declares millimetres. Its layers:
+
+| Layer | Content |
+|---|---|
+| TRAVERS | beams, 5 cm thick, 270 or 200 cm long |
+| RAFLAR | uprights (10 x 5 cm) and frames (95 cm across a rack) |
+| 0 | 70 cm pedestrian portals under a bay |
+| ince çizgi | dimensions, and one small rack drawn crossed out |
+| H | floor labels (KITTING, PUTAWAY, production lines) |
+
+A rack is two beam lines 100 cm apart. A bay is the span between the uprights
+on either side of a beam; a portal belongs to the bay whose ground beam it
+shortens, and overlapping beams are merged into one bay. The script finds 12
+rows (ROW00 to ROW11, south to north), 3 columns (COL00 to COL02, west to east)
+and the crossed-out element XEL00: 137 bays, almost all on a regular 280 cm
+pitch. The drawn dimensions give the aisle widths of section 25: 200 cm for
+the three kitting corridors, 300 and 320 cm for truck aisles, 429 cm west of
+the rows and 279.7 cm east of H and I.
+
+### 28.2 Layout
+
+`scripts/build_layout.py` gives every bay code a drawn bay (table `SECTIONS`)
+and writes the segment end points and the centre of each bay (`bay_centers`)
+into `config/layout.json`, and the 3D scene into `docs/viewer_layout_v1.json`.
+The frame is the drawing turned a quarter turn at true scale:
+`sim_x = 48.70 - cad_y / 100` (north to south) and
+`sim_y = cad_x / 100 - 15.00` (west to east). `src/warehouse.py` places each bay
+at its listed centre; the viewer uses the same centres and the inverse
+transform. `python scripts/build_layout.py --check` fails when the committed
+files differ from a fresh build, and the test suite runs the same check.
+Route validation on the drawn layout: 0 issues, 82 routes checked, no
+overlapping racks, 13 warnings, all for aisle sides marked TBD.
+
+- Rack depth is 1.05 m (100 cm between beam centre lines plus the 5 cm beams),
+  was 1.30 m.
+- Bay codes, levels, pallets per bay, pallet counts and bay overrides (the SAP
+  join keys) and the aisle sides are unchanged: 3,101 modelled positions,
+  pallet-count canary 3,203.
+- Bay numbering direction confirmed by photo or rack PDF: B1 east, E1 east,
+  J2 west to J12 east, J15 south to J18 north, U2 north to U13 south. Kept from
+  the earlier layout without confirmation: A2 west, C1 east, D1 west, F1 west,
+  G1 west, H1 east, I1 west.
+- Row A: its west bay, over a portal, has no bay code; A2 to A12 take the other
+  eleven.
+- Row E: the east end is drawn twice, a revision over the original, with two
+  extra uprights. It is taken as one 4.17 m bay, E1.
+- J8 and E7 are drawn 2.10 m wide. Their pallets per bay are unchanged.
+- J13 is the crossed-out element (dimensioned 184 cm, 182 cm in J.pdf); J1,
+  J14 and U14 are the single-bay racks COL01, ROW01 and ROW00.
+- U1 and U2 share the drawn bay over the pedestrian portal at the north end of
+  U: U1 is the 0.74 m over the portal, U2 the remaining 2.05 m (U.pdf: 100 and
+  200 cm). U1 was a 1 m cap across the end of the column before.
+- B7: the drawing shows it as a bay. Section 25 says it was dismantled after
+  the drawing was made; its positions stay because SAP still names them. The
+  June notes put the gap at x = 3955 to 4225 cm, which is B6 under the B1-east
+  numbering; B7 is the bay at 3670 to 3950 cm. Not resolved.
+
+### 28.3 Not in the drawing
+
+These keep their place relative to the drawing, moved from the old frame to
+the new one with the two transforms above:
+
+- building box, 72.8 x 53.3 m (drawing x 1500 to 6830 cm, y -2410 to 4870 cm):
+  the earlier 80 x 50 m box, which cut through rack U, widened to the west;
+- kitting area and its centre (12.76, 4.66), Kardex zone and its four stations,
+  trolley staging strip and the visual-only decorations;
+- reach-truck depot, (4.577, 38.102) in `src/config.py`, was (5, 35).
+
+The production-line kitting points come from the drawing labels as before:
+F400 and SM6-36/PREMSET on the centre line of the aisle beside their label, MCSET
+at its label north of rack A.
+
+### 28.4 Known and not changed
+
+- Rack U is reached from its east side, the 4.29 m aisle between U and the
+  rows. The drawing labels the strip west of U KITTING (GMH) and the east side
+  PUTAWAY, so its kitting face is probably the west one. GMH has no kitting
+  point in the model and the central kitting point is on the east side, so the
+  declared sides were left as they were.
+- Racks H and I stand back to back, 0.20 m apart, with no kitting corridor of
+  their own (section 25).
 
 ---
 
-## How to update after the May 4 visit
+## How to change the layout
 
-1. Open `config/layout.json`.
-2. For each rack, update `segments[].start`, `segments[].end`, `segments[].compartments`,
-   and the `rt_aisle_sides` / `kit_corridor_sides` arrays.
-3. Re-run `python -m src.main` to see new KPIs and `python -m http.server 8000`
-   then `docs/index.html` for the updated 3D viz. No code changes required.
-4. Update timing parameters in `src/config.py` as needed.
-5. Strike through resolved TODOs in this file.
+Rack geometry comes from the drawing and is not edited by hand:
+
+1. Bay codes per drawn rack, numbering direction and the split of rack U are
+   in `SECTIONS` in `scripts/build_layout.py`. Levels, pallets per bay, bay
+   overrides and aisle sides are edited in `config/layout.json` directly; the
+   builder keeps them.
+2. Run `python scripts/build_layout.py`, then the tests.
+3. To read a new revision of the drawing, convert it with `dwg2dxf` and run
+   `python scripts/extract_dwg.py drawing.dxf` (needs `requirements-cad.txt`).
+4. Re-run the pipeline (`python -m src.main`, `src.analyze`, `src.validate`,
+   `src.sensitivity`, `scripts/stress_test.py`); it needs the partner data.
