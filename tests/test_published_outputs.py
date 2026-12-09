@@ -186,3 +186,35 @@ def test_viewer_only_fetches_files_that_exist():
     assert len(paths) > 10
     missing = sorted(p for p in paths if not os.path.exists(os.path.join(DOCS, p)))
     assert not missing, missing
+
+
+# ── confidentiality ─────────────────────────────────────────────────────────
+
+def test_published_files_name_no_materials():
+    """Partner material numbers stay in output/ (see src/mirror.py)."""
+    timeline_dir = os.path.join(DOCS, "timeline")
+    for name in sorted(os.listdir(timeline_dir)):
+        with open(os.path.join(timeline_dir, name), "rb") as f:
+            assert b'"material"' not in f.read(), name
+    per_material = sorted(
+        n for n in os.listdir(DATA)
+        if n.endswith(("_picks_per_material.csv", "_assignments.csv"))
+        or n == "bin_validation_errors.csv")
+    assert not per_material, per_material
+
+
+def test_timeline_mirror_drops_the_material_field():
+    from src.mirror import strip_material_field
+
+    recorded = (
+        b'{"type": "pick", "pos_id": "D-07-03-L1", "material": "AB\\"12", "xy": [1.0, 2.5], "t": 0.5}\n'
+        b'{"type": "kardex_pick", "station": [3.0, 4.0], "material": "X1"}\n'
+        b'{"material": null, "t": 1}\n'
+        b'{"type": "order_done", "n_picks": 4}\n'
+    )
+    assert strip_material_field(recorded) == (
+        b'{"type": "pick", "pos_id": "D-07-03-L1", "xy": [1.0, 2.5], "t": 0.5}\n'
+        b'{"type": "kardex_pick", "station": [3.0, 4.0]}\n'
+        b'{"t": 1}\n'
+        b'{"type": "order_done", "n_picks": 4}\n'
+    )

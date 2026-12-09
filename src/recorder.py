@@ -10,6 +10,8 @@ Event types (see plan AD-2):
   rt_dispatch   {t, type, order_id, rt_id, pos_id, queue_wait_min}
   pick          {t, type, order_id, op_id, rack, bay, level, position, pos_id, material}
   kardex_pick   {t, type, order_id, op_id, station:[x,y], material}
+                (the copies published under docs/timeline leave `material`
+                out, see src/mirror.py)
   order_done    {t, type, order_id, walk_m, lead_min, prep_min, n_picks}
   kpi_snapshot  {t, type, orders, avg_walk, avg_lead, rt_util_pct, op_util_pct}
 

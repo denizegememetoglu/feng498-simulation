@@ -20,7 +20,7 @@ from src.slotting import (ALL_POLICIES, LineAwareSlottingPolicy,
                           RealBaselinePolicy, TravelDistancePolicy)
 from src.visualize import compare_policies, plot_prep_time_distribution
 from src.recorder import TimelineRecorder
-from src.mirror import mirror
+from src.mirror import mirror, mirror_timeline
 
 
 def _instantiate_policy(policy_cls, data):
@@ -396,8 +396,10 @@ def _mirror_web_outputs():
     freshly generated KPIs. The steps that run after this one (analyze,
     validate, sensitivity, stress test) mirror their own files.
 
-    The per-policy exports of the Actual-SAP baseline are deliberately not
-    mirrored: they spell out the partner's real bin assignment.
+    Not mirrored, because they name partner materials or spell out the real
+    bin assignment: the per-policy exports of the Actual-SAP baseline, the
+    pick counts per material and the list of SAP bins that failed validation.
+    The timelines are copied without their material field.
     """
     mirror(
         "policy_summary.json",
@@ -405,14 +407,11 @@ def _mirror_web_outputs():
         "preprocess_stats.json",
         "replications.json",
         "run_manifest.json",
-        "bin_validation_errors.csv",
         "baseline_heuristic_picks_per_rack.csv",
         "usage-based_abc_picks_per_rack.csv",
         "double_abc_picks_per_rack.csv",
         "travel-distance_optimized_picks_per_rack.csv",
         "line-aware_slotting_picks_per_rack.csv",
-        "travel-distance_optimized_picks_per_material.csv",
-        "line-aware_slotting_picks_per_material.csv",
     )
     # The viewer reads the simulation layout from docs/layout.json.
     shutil.copyfile(config.LAYOUT_FILE, "docs/layout.json")
@@ -420,10 +419,8 @@ def _mirror_web_outputs():
         name for name in os.listdir("output")
         if name.startswith("sim_timeline_") and name.endswith(".jsonl")
     ] if os.path.isdir("output") else []
-    for base in ("docs/timeline",):
-        os.makedirs(base, exist_ok=True)
-        for name in timeline_files:
-            shutil.copyfile(os.path.join("output", name), os.path.join(base, name))
+    for name in timeline_files:
+        mirror_timeline(name)
     for target in ("docs/route_debug.json",):
         if os.path.exists("output/route_debug.json"):
             shutil.copyfile("output/route_debug.json", target)

@@ -8,10 +8,19 @@ validate, sensitivity, stress test) went stale under docs/data.
 """
 
 import os
+import re
 import shutil
 
 DOCS_DATA = "docs/data"
 DOCS_FIGURES = "docs/figures"
+DOCS_TIMELINE = "docs/timeline"
+
+# A playback record names the material that was picked. Partner material
+# numbers are not published, so the copies under docs/ leave that member out.
+_MATERIAL_FIELD = re.compile(
+    rb',\s*"material"\s*:\s*(?:"(?:[^"\\]|\\.)*"|null)'
+    rb'|"material"\s*:\s*(?:"(?:[^"\\]|\\.)*"|null)\s*,\s*'
+)
 
 
 def mirror(*names: str, src_dir: str = "output", dest_dir: str = DOCS_DATA) -> list[str]:
@@ -28,3 +37,24 @@ def mirror(*names: str, src_dir: str = "output", dest_dir: str = DOCS_DATA) -> l
             shutil.copyfile(src, os.path.join(dest_dir, name))
             copied.append(name)
     return copied
+
+
+def strip_material_field(data: bytes) -> bytes:
+    """Return JSON-lines `data` without its `"material": ...` members."""
+    return _MATERIAL_FIELD.sub(b"", data)
+
+
+def mirror_timeline(name: str, src_dir: str = "output", dest_dir: str = DOCS_TIMELINE) -> bool:
+    """Copy one playback timeline to the viewer folder, without material numbers.
+
+    Returns False when the source does not exist.
+    """
+    src = os.path.join(src_dir, name)
+    if not os.path.exists(src):
+        return False
+    os.makedirs(dest_dir, exist_ok=True)
+    with open(src, "rb") as f:
+        data = strip_material_field(f.read())
+    with open(os.path.join(dest_dir, name), "wb") as f:
+        f.write(data)
+    return True
