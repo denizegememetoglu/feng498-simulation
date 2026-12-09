@@ -6,7 +6,7 @@ A SimPy discrete-event simulation of the kitting warehouse at the Schneider Elec
 
 [![3D viewer replaying a simulated shift](docs/figures/viewer_screenshot.png)](https://denizegememetoglu.github.io/feng498-simulation/sim_v2.html)
 
-The viewer is fully static. It plays back the committed timelines in `docs/timeline/` and reads the run outputs in `docs/data/`, so it works from a fresh clone or straight from GitHub Pages. An [earlier layout viewer](https://denizegememetoglu.github.io/feng498-simulation/) is kept at `docs/index.html`.
+The viewer is fully static. It plays back the committed timelines in `docs/timeline/` (one recorded replication per policy, the last of the 20) and reads the run outputs in `docs/data/`, so it works from a fresh clone or straight from GitHub Pages. An [earlier layout viewer](https://denizegememetoglu.github.io/feng498-simulation/) is kept at `docs/index.html`.
 
 ## Results
 
@@ -39,10 +39,11 @@ Lead time is mean ± 95% CI half-width. Source: `docs/data/policy_summary.json` 
 ## How it works
 
 - **Demand**: kit orders arrive in batches whose sizes and gaps are sampled from empirical distributions fitted to four months of SAP dispatch records (18,164 timestamped orders in 3,885 batches). Simulated arrivals average 400.5 orders/day, within 1.1% of the recorded 396.2.
-- **Warehouse**: 11 rack rows with 3,137 modelled pallet positions, 4 Kardex units, 7 reach trucks and 8 operators. The lower rack levels are hand-reachable, higher levels need a reach truck. Pick times come from a video time-motion study.
+- **Warehouse**: 11 rack rows with 3,101 modelled pallet positions, 4 Kardex units, 7 reach trucks and 8 operators. The lower rack levels are hand-reachable, higher levels need a reach truck. Pick times come from a video time-motion study.
 - **Policies**: six slotting policies in `src/slotting.py`. The proposed one places each production line's frequent materials at hand-reachable levels next to that line's kitting corridor.
 - **Statistics** (`src/analyze.py`): ANOVA, Tukey HSD, Welch and paired-by-replication t-tests on N = 20 replications (seeds 42 to 61). Policies share one arrival random stream per replication (mean between-policy lead-time correlation 0.90).
-- **Validation** (`src/validate.py`): chi-square and paired t-tests of simulated against recorded pick distributions, a daily volume calibration gate and route checks. One-at-a-time sensitivity sweeps are in `docs/data/sensitivity.json`.
+- **Validation** (`src/validate.py`): chi-square and paired t-tests of simulated against recorded pick distributions, a daily volume calibration gate and route checks. The volume gate passes. The chi-square test rejects equality of the simulated and recorded pick distributions across racks (pooled χ²(7) = 535.05, Cramér's V = 0.22, a small effect), so the overall status is a warning, as disclosed in the report.
+- **Sensitivity** (`src/sensitivity.py`): one-at-a-time ±20% sweeps of nine parameters. Lead time is most sensitive to operator walking speed (38.3% swing), the arrival rate (37.4%) and the reach-truck lift time per level (18.5%).
 
 Modelling assumptions are documented in [ASSUMPTIONS.md](ASSUMPTIONS.md).
 
@@ -51,7 +52,7 @@ Modelling assumptions are documented in [ASSUMPTIONS.md](ASSUMPTIONS.md).
 - The model simulates picking only. Forward-slot replenishment is out of scope for all policies, so the reach-truck figures are picking workload, not total fleet workload.
 - Slotting is optimized on the same demand history it is evaluated on, so the improvement is an upper bound.
 - The validation tests use the dispatch window the arrival model was fitted on. They are internal-consistency checks, not holdout validation.
-- The rack layout and the 3D scene were modelled by hand from the floor plan and rack drawings, not extracted from CAD.
+- The rack layout and the 3D scene were modelled by hand from the floor plan and rack drawings, not extracted from CAD. They are two separate models tied together by a fixed transform: measured against the rack drawing, the simulation layout is about 10% longer across the rack rows and 1% shorter along them, and the scene draws rack B one bay shorter than the simulation models it.
 
 ## Running it
 
@@ -62,7 +63,7 @@ python -m venv .venv
 # viewer
 python -m http.server 8000      # then open http://localhost:8000/docs/sim_v2.html
 
-# tests (3 of 9 need the raw partner data and fail without it)
+# tests (the three that need the raw partner data are skipped)
 .venv/bin/python -m pytest tests/ -q
 ```
 
