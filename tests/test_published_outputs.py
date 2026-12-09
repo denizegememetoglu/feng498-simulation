@@ -1,0 +1,188 @@
+"""Consistency checks on what the repository publishes.
+
+None of these need partner data. They compare the committed run outputs, the
+layout files and the viewer against each other, so a stale mirror or a viewer
+constant that drifted away from the simulation fails here.
+"""
+
+import csv
+import hashlib
+import importlib.util
+import json
+import os
+import re
+from collections import Counter
+
+import pytest
+
+from src import config
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = os.path.join(ROOT, "docs")
+DATA = os.path.join(DOCS, "data")
+
+# policy name -> (timeline file key, per-policy CSV prefix)
+POLICIES = {
+    "Baseline (Heuristic)": ("baseline_heuristic", "baseline_heuristic"),
+    "Baseline (Actual SAP)": ("baseline_actual_sap", None),  # per-policy CSVs withdrawn
+    "Usage-based ABC": ("usage_based_abc", "usage-based_abc"),
+    "Double ABC": ("double_abc", "double_abc"),
+    "Travel-distance Optimized": ("travel_distance_optimized", "travel-distance_optimized"),
+    "Line-aware Slotting": ("line_aware_slotting", "line-aware_slotting"),
+}
+
+
+def _json(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _text(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+def _sha256(*parts):
+    with open(os.path.join(ROOT, *parts), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def _viewer_affine():
+    """(AX, BX, CY, DY) as hard-coded in the viewer."""
+    m = re.search(
+        r"SIM_FROM_CAD = \{AX: ([-\d.]+), BX: ([-\d.]+), CY: ([-\d.]+), DY: ([-\d.]+)\}",
+        _text("docs", "sim_v2.html"),
+    )
+    assert m, "SIM_FROM_CAD not found in docs/sim_v2.html"
+    return tuple(float(g) for g in m.groups())
+
+
+# ── layout ──────────────────────────────────────────────────────────────────
+
+def test_viewer_layout_copy_is_the_simulation_layout():
+    assert _sha256("docs", "layout.json") == _sha256("config", "layout.json")
+
+
+def test_results_were_produced_with_the_committed_layout():
+    hashes = _json("docs", "data", "run_manifest.json")["file_hashes"]
+    for path in ("config/layout.json", "config/rack_mapping_dwg_to_sap.json"):
+        assert _sha256(*path.split("/")) == hashes[path], path
+
+
+def test_viewer_constants_match_the_simulation():
+    spec = importlib.util.spec_from_file_location(
+        "apply_fable5_layout", os.path.join(ROOT, "scripts", "apply_fable5_layout.py"))
+    f5 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(f5)
+    assert _viewer_affine() == (f5.AX, f5.BX, f5.CY, f5.DY)
+
+    m = re.search(r"SIM_RT_DEPOT = \[([-\d.]+), ([-\d.]+)\]", _text("docs", "sim_v2.html"))
+    assert m, "SIM_RT_DEPOT not found in docs/sim_v2.html"
+    assert (float(m.group(1)), float(m.group(2))) == (
+        config.REACH_TRUCK_DEPOT_X, config.REACH_TRUCK_DEPOT_Y)
+
+
+def test_simulated_racks_lie_on_the_drawn_racks():
+    """Map every simulated rack segment into the viewer's CAD frame.
+
+    Its two end points must sit on the centre line of a drawn row of the same
+    rack and inside that row. Two documented differences between the drawn
+    scene and the simulated layout are allowed for: rack B is drawn one bay
+    short at its west end, and the single-bay north cap of rack U is not drawn
+    as a row of its own.
+    """
+    ax, bx, cy, dy = _viewer_affine()
+    rows = {}
+    for r in _json("docs", "viewer_layout_v1.json")["racks"]:
+        if r.get("letter") and not r.get("skip"):
+            rows.setdefault(r["letter"], []).append(r)
+
+    def misfit(seg, row):
+        """(distance outside the row box, distance off its centre line), in cm."""
+        x0, x1 = sorted((row["x0"], row["x1"]))
+        y0, y1 = sorted((row["y0"], row["y1"]))
+        outside = off_centre = 0.0
+        for sim_x, sim_y in (seg["start"], seg["end"]):
+            px, py = (sim_y - dy) / cy, (sim_x - bx) / ax
+            outside = max(outside, max(x0 - px, px - x1, 0) + max(y0 - py, py - y1, 0))
+            centre = (y0 + y1) / 2 if row["dir"] == "x" else (x0 + x1) / 2
+            off_centre = max(off_centre, abs((py if row["dir"] == "x" else px) - centre))
+        return outside, off_centre
+
+    checked = 0
+    for rack in _json("config", "layout.json")["racks"]:
+        for i, seg in enumerate(rack["segments"]):
+            if (rack["id"], i) == ("U", 0):
+                continue
+            outside, off_centre = min(misfit(seg, row) for row in rows[rack["id"]])
+            assert off_centre < 1.0, (rack["id"], i, off_centre)
+            assert outside < (210.0 if rack["id"] == "B" else 1.0), (rack["id"], i, outside)
+            checked += 1
+    assert checked == 16
+
+
+def test_modelled_position_count():
+    from src.warehouse import Warehouse
+
+    report = _json("docs", "data", "validation_report.json")
+    assert len(Warehouse().positions) == report["static_sanity"]["modelled_positions"] == 3101
+
+
+# ── run outputs ─────────────────────────────────────────────────────────────
+
+def test_policy_summary_is_the_mean_of_the_replications():
+    summary = _json("docs", "data", "policy_summary.json")
+    per_policy = {}
+    with open(os.path.join(DATA, "kpi_by_replication.csv"), newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            per_policy.setdefault(row["policy"], []).append(row)
+    assert set(per_policy) == set(summary) == set(POLICIES)
+    for name, rows in per_policy.items():
+        assert len(rows) == 20
+        assert sorted(int(r["seed"]) for r in rows) == list(range(42, 62))
+        for key in ("avg_lead_time", "avg_total_wait", "reach_truck_utilization",
+                    "throughput_orders_per_day", "avg_walk_distance", "avg_prep_time"):
+            mean = sum(float(r[key]) for r in rows) / len(rows)
+            assert mean == pytest.approx(summary[name][key], rel=1e-5), (name, key)
+
+
+def test_lead_time_is_preparation_plus_operator_queue():
+    for name, s in _json("docs", "data", "policy_summary.json").items():
+        assert s["avg_prep_time"] + s["avg_op_queue_wait"] == pytest.approx(
+            s["avg_lead_time"], rel=1e-3), name
+
+
+@pytest.mark.parametrize("name", sorted(POLICIES))
+def test_timeline_is_complete_and_matches_the_pick_counts(name):
+    key, csv_prefix = POLICIES[name]
+    picks = Counter()
+    kinds = Counter()
+    with open(os.path.join(DOCS, "timeline", f"sim_timeline_{key}.jsonl"), encoding="utf-8") as f:
+        for line in f:
+            ev = json.loads(line)
+            kinds[ev["type"]] += 1
+            if ev["type"] == "header":
+                assert ev["policy"] == name
+                assert ev["coord_system"] == "layout_m"
+            elif ev["type"] == "pick":
+                picks[ev["rack"]] += 1
+            elif ev["type"] == "kardex_pick":
+                picks["KDX"] += 1
+    assert kinds["header"] == kinds["footer"] == 1
+    # Kits still being prepared at the cut-off have a start but no completion.
+    assert 0 < kinds["order_done"] <= kinds["order_start"]
+    if csv_prefix is None:
+        return
+    with open(os.path.join(DATA, f"{csv_prefix}_picks_per_rack.csv"), newline="", encoding="utf-8") as f:
+        published = {r["rack_id"]: int(r["pick_count"]) for r in csv.DictReader(f)}
+    assert dict(picks) == published
+
+
+def test_viewer_only_fetches_files_that_exist():
+    """Every ./data, ./timeline and ./vendor path named in the viewer resolves."""
+    html = _text("docs", "sim_v2.html")
+    paths = set(re.findall(r"['\"`]\./((?:data|timeline|vendor)/[^'\"`$]+)['\"`]", html))
+    paths |= {f"timeline/sim_timeline_{key}.jsonl" for key, _ in POLICIES.values()}
+    assert len(paths) > 10
+    missing = sorted(p for p in paths if not os.path.exists(os.path.join(DOCS, p)))
+    assert not missing, missing

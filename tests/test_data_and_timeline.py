@@ -16,7 +16,7 @@ def test_decode_storage_bin_canary():
     assert decode_storage_bin("KDX") is None
 
 
-def test_preprocess_keeps_only_layout_valid_decoded_bins():
+def test_preprocess_keeps_only_layout_valid_decoded_bins(raw_workbook):
     data = preprocess(write_stats=False)
     wh = Warehouse()
     stats = data["stats"]

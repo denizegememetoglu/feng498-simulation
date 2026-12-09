@@ -17,7 +17,7 @@ from src.main import _TIDY_KPI_COLUMNS, _write_kpi_by_replication
 from src.zwm92 import fit_distributions
 
 
-def test_batch_fit_fields_and_calibration():
+def test_batch_fit_fields_and_calibration(zwm92_cache):
     fit = fit_distributions()
     assert fit["batch_size_empirical"], "batch sizes missing"
     assert fit["iat_samples"], "empirical IAT pool missing"
@@ -30,7 +30,7 @@ def test_batch_fit_fields_and_calibration():
     assert abs(expected_per_day - target) / target <= 0.10
 
 
-def test_driver_batches_and_arrival_rng_isolation():
+def test_driver_batches_and_arrival_rng_isolation(raw_workbook, zwm92_cache):
     from src.data_loader import preprocess
     from src.simulation import ZWM92DistributionDriver
 
