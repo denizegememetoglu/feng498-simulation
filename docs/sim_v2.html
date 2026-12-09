@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%233dcd58%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 font-family=%22sans-serif%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23062b12%22%3ES%3C/text%3E%3C/svg%3E">
 <meta charset="UTF-8">
@@ -347,7 +347,10 @@ canvas { display: block; }
 .panel .row .v.good { color: var(--good); }
 .panel .row .v.bad { color: var(--bad); }
 .panel .row .v.warn { color: var(--warn); }
-.panel canvas { width: 100% !important; height: auto !important; }
+/* Chart.js (responsive, maintainAspectRatio: false) sizes a canvas to its
+   parent, so every chart sits in a box with a fixed height. Without one the
+   canvas feeds its own height back and grows on every redraw. */
+.panel .chart-box { position: relative; width: 100%; }
 .panel .badge {
   display: inline-block; padding: 2px 7px; border-radius: 999px;
   font-size: 9px; font-weight: 700; letter-spacing: 0.5px;
@@ -383,7 +386,7 @@ body.theme-light, body.theme-light html {
   background: #f1f5f9;
 }
 body.theme-light .glass { background: rgba(255,255,255,0.78); color: #0f172a; border-color: rgba(15,23,42,0.10); }
-body.theme-light :root { --text-primary: #0f172a; --text-muted: #475569; --text-dim: #64748b; }
+body.theme-light { --text-primary: #0f172a; --text-muted: #475569; --text-dim: #64748b; }
 body.theme-light #policy-card .policy-name,
 body.theme-light .panel .num,
 body.theme-light .panel .row .v,
@@ -425,7 +428,6 @@ body.theme-light .val { color: #0f172a; }
   <button data-follow="op-3"><span class="sw" style="background:#1c3d6e"></span>Op 3</button>
   <button data-follow="rt-1"><span class="sw" style="background:#f5a623"></span>RT 1</button>
   <button data-follow="rt-4"><span class="sw" style="background:#f5a623"></span>RT 4</button>
-  <button data-follow="milk-2"><span class="sw" style="background:#4a8b3a"></span>Milk-run 2</button>
 </div>
 
 <div id="cam-presets" class="glass">
@@ -436,7 +438,6 @@ body.theme-light .val { color: #0f172a; }
   <div class="divider"></div>
   <button id="btn-toggle-labels">Labels <span class="kbd">L</span></button>
   <button id="btn-toggle-plan">Floor zones <span class="kbd">P</span></button>
-  <button id="btn-pick-demo">Test pick <span class="kbd">·</span></button>
 </div>
 
 <div id="legend" class="glass">
@@ -445,7 +446,6 @@ body.theme-light .val { color: #0f172a; }
   <div><span class="sw" style="background:#f08a1c"></span>Rack beam</div>
   <div><span class="sw" style="background:#1c3d6e"></span>Operator</div>
   <div><span class="sw" style="background:#f5a623"></span>Reach truck</div>
-  <div><span class="sw" style="background:#4a8b3a"></span>Milk-run</div>
   <div><span class="sw" style="background:#a0aab2"></span>Kardex VLM</div>
   <div><span class="sw" style="background:#fde047"></span>KITTING zone</div>
   <div><span class="sw" style="background:#fde68a"></span>PUTAWAY zone</div>
@@ -464,7 +464,6 @@ body.theme-light .val { color: #0f172a; }
 <div id="toolbar">
   <button id="btn-screenshot" title="Save PNG snapshot of current view">Screenshot</button>
   <button id="btn-theme" title="Toggle light/dark theme">Light</button>
-  <button id="btn-photos" title="Real warehouse photos (local only)" style="display:none">Photos</button>
   <button id="btn-help" title="Help / About">Help</button>
 </div>
 
@@ -478,110 +477,76 @@ body.theme-light .val { color: #0f172a; }
     <button data-tab="validation">Validation</button>
     <button data-tab="sensitivity">Sensitivity</button>
     <button data-tab="heatmap">Heatmap</button>
-    <button data-tab="driver" style="display:none">Driver</button>
-    <button data-tab="timing" style="display:none">Timing</button>
     <button data-tab="data">Data</button>
     <button data-tab="defense">Insights</button>
   </div>
   <div class="panel-host" id="sb-panels">
     <div class="panel active" data-panel="compare"><h3>Policy comparison<button class="panel-action" data-csv="compare">CSV</button></h3>
       <div class="kpi-grid" id="compare-cards"></div>
-      <canvas id="chart-compare-walk" height="160"></canvas>
+      <div class="chart-box" style="height:160px"><canvas id="chart-compare-walk"></canvas></div>
       <h3 style="margin-top:18px">Before / After (vs Baseline SAP)</h3>
       <div id="compare-delta"></div>
     </div>
     <div class="panel" data-panel="validation"><h3>Operational validation</h3>
       <p id="val-summary">—</p>
       <h3>χ² — per rack (restricted)</h3>
-      <canvas id="chart-val" height="180"></canvas>
+      <div class="chart-box" style="height:180px"><canvas id="chart-val"></canvas></div>
       <div id="val-stats"></div>
       <h3 style="margin-top:14px">Cochran rule</h3>
       <p id="cochran-note">—</p>
     </div>
     <div class="panel" data-panel="sensitivity"><h3>OAT tornado<button class="panel-action" data-csv="sens">CSV</button></h3>
-      <p>Walk-distance Δ vs baseline as each timing constant flexes ±25% (default).</p>
-      <canvas id="chart-sens" height="240"></canvas>
+      <p>Change in mean kitting lead time when one parameter at a time is moved ±20% (capacity-heuristic policy, 5 replications per run).</p>
+      <div class="chart-box" style="height:240px"><canvas id="chart-sens"></canvas></div>
       <p id="sens-note" style="font-size:10px;color:var(--text-dim);margin:4px 0 0"></p>
     </div>
-    <div class="panel" data-panel="heatmap"><h3>Picks per rack (D5)</h3>
+    <div class="panel" data-panel="heatmap"><h3>Picks per rack</h3>
       <p>Toggle 3D overlay with H key. Bars show pick volume per rack-row for the selected policy.</p>
       <select id="heat-policy" class="glass" style="margin-bottom:8px;width:100%;padding:6px 8px;background:rgba(255,255,255,0.08);color:var(--text-primary);border:1px solid var(--glass-stroke);border-radius:8px;font:inherit;font-size:11px"></select>
-      <canvas id="chart-heat" height="180"></canvas>
+      <div class="chart-box" style="height:180px"><canvas id="chart-heat"></canvas></div>
+      <p id="heat-note" style="font-size:10px;color:var(--text-dim);margin:4px 0 0"></p>
       <button id="btn-apply-heatmap" class="panel-action" style="margin-top:10px;width:100%;padding:8px">Apply heatmap to 3D scene</button>
-    </div>
-    <div class="panel" data-panel="driver"><h3>ZWM92 driver fit</h3>
-      <div class="kpi-grid" id="drv-cards"></div>
-      <h3>Lines mix</h3>
-      <canvas id="chart-drv-lines" height="200"></canvas>
-      <h3 style="margin-top:14px">Per-kit n_distinct</h3>
-      <div id="drv-pmf-text"></div>
-    </div>
-    <div class="panel" data-panel="timing"><h3>F400 micro-events</h3>
-      <p>Source: <code>output/timing_study_f400.json</code> — 2,319 micro-events.</p>
-      <canvas id="chart-timing" height="220"></canvas>
-      <div id="timing-table" style="margin-top:8px"></div>
     </div>
     <div class="panel" data-panel="data"><h3>Pipeline snapshot</h3>
       <div id="data-rows"></div>
     </div>
     <div class="panel" data-panel="defense">
-      <h3>X1 — Operator cost · X2 — ROI<button class="panel-action" id="btn-cost-recalc">↻ Recalc</button></h3>
-      <p>Cost saved per year vs Baseline (Actual SAP) at the chosen labor rate.</p>
-      <label style="display:flex;justify-content:space-between;font-size:11px;margin:6px 0 4px"><span>Operator ₺/saat</span><span><input id="x-rate" type="number" value="180" min="0" max="2000" step="10" style="width:70px;background:rgba(255,255,255,0.08);border:1px solid var(--glass-stroke);color:var(--text-primary);border-radius:6px;padding:3px 6px;font:inherit;font-size:11px"> ₺/h</span></label>
-      <label style="display:flex;justify-content:space-between;font-size:11px;margin:0 0 4px"><span>Yıllık iş günü</span><span><input id="x-days" type="number" value="250" min="100" max="365" step="1" style="width:70px;background:rgba(255,255,255,0.08);border:1px solid var(--glass-stroke);color:var(--text-primary);border-radius:6px;padding:3px 6px;font:inherit;font-size:11px"></span></label>
-      <label style="display:flex;justify-content:space-between;font-size:11px;margin:0 0 4px"><span>Re-slotting maliyeti</span><span><input id="x-reslot" type="number" value="35000" min="0" max="1000000" step="1000" style="width:90px;background:rgba(255,255,255,0.08);border:1px solid var(--glass-stroke);color:var(--text-primary);border-radius:6px;padding:3px 6px;font:inherit;font-size:11px"> ₺</span></label>
+      <h3>Operator time and payback<button class="panel-action" id="btn-cost-recalc">↻ Recalc</button></h3>
+      <p>Operator time freed per year vs Baseline (Actual SAP), priced at the chosen labour rate. Uses hands-on preparation time per kit, not lead time, and assumes the freed hours are put to other use.</p>
+      <label style="display:flex;justify-content:space-between;font-size:11px;margin:6px 0 4px"><span>Operator rate</span><span><input id="x-rate" type="number" value="180" min="0" max="2000" step="10" style="width:70px;background:rgba(255,255,255,0.08);border:1px solid var(--glass-stroke);color:var(--text-primary);border-radius:6px;padding:3px 6px;font:inherit;font-size:11px"> ₺/h</span></label>
+      <label style="display:flex;justify-content:space-between;font-size:11px;margin:0 0 4px"><span>Working days / year</span><span><input id="x-days" type="number" value="250" min="100" max="365" step="1" style="width:70px;background:rgba(255,255,255,0.08);border:1px solid var(--glass-stroke);color:var(--text-primary);border-radius:6px;padding:3px 6px;font:inherit;font-size:11px"></span></label>
+      <label style="display:flex;justify-content:space-between;font-size:11px;margin:0 0 4px"><span>Re-slotting cost</span><span><input id="x-reslot" type="number" value="35000" min="0" max="1000000" step="1000" style="width:90px;background:rgba(255,255,255,0.08);border:1px solid var(--glass-stroke);color:var(--text-primary);border-radius:6px;padding:3px 6px;font:inherit;font-size:11px"> ₺</span></label>
       <div id="x-cost-rows" style="margin-top:10px"></div>
 
-      <h3 style="margin-top:18px">X5 — Pareto front (walk × lead)</h3>
+      <h3 style="margin-top:18px">Pareto front (walk × lead)</h3>
       <p>Lower-left = dominant. Click a dot to set that policy as the playback timeline.</p>
-      <canvas id="chart-pareto" height="180"></canvas>
+      <div class="chart-box" style="height:180px"><canvas id="chart-pareto"></canvas></div>
 
-      <h3 style="margin-top:18px">X6 — Bottleneck snapshot</h3>
+      <h3 style="margin-top:18px">Bottleneck snapshot</h3>
       <div id="x-bottleneck"></div>
 
-      <h3 style="margin-top:18px">X7 — Stress test presets</h3>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-        <button class="panel-action" data-stress="rate2x">2× arrival rate</button>
-        <button class="panel-action" data-stress="rtfail">1× RT failure</button>
-        <button class="panel-action" data-stress="blackfri">Black Friday</button>
-        <button class="panel-action" data-stress="pandemic">Pandemic (-50%)</button>
-      </div>
-      <p style="font-size:10px;margin-top:6px;color:var(--text-dim)">Buttons stage <code>config.py</code> overrides; rerun <code>python -m src.main</code> manually to materialize.</p>
-
-      <h3 style="margin-top:18px">X14 — Re-slotting action plan<button class="panel-action" id="btn-reslot-csv">CSV</button></h3>
-      <p>Top 20 materials whose ABC class implied by Travel-Distance differs from current Actual SAP bin.</p>
-      <div id="x-reslot-list"></div>
-
-      <h3 style="margin-top:18px">U2 — Run new simulation</h3>
-      <p>Launches <code>python -m src.main</code> via the packaged subprocess hook. In dev, copy the command.</p>
-      <button class="panel-action" id="btn-run-sim" style="width:100%;padding:10px">Run pipeline now</button>
+      <h3 style="margin-top:18px">Stress test (2× arrival rate)</h3>
+      <p id="x-stress-note">—</p>
+      <div id="x-stress"></div>
     </div>
   </div>
 </div>
 
-<div id="photo-modal" style="position:absolute;inset:0;background:rgba(0,0,0,0.65);z-index:50;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)">
-  <div class="glass" style="max-width:86%;max-height:86%;overflow:auto;padding:14px;border-radius:14px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <strong style="font-size:12px">Gerçek depo fotoğrafları — model ↔ saha karşılaştırması (yerel, repo dışı)</strong>
-      <button id="btn-photos-close" style="background:var(--accent);color:#0b1220;border:none;padding:6px 14px;border-radius:8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer">Close</button>
-    </div>
-    <div id="photo-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px"></div>
-  </div>
-</div>
 <div id="help-modal" style="position:absolute;inset:0;background:rgba(0,0,0,0.55);z-index:50;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)">
   <div class="glass" style="max-width:540px;padding:24px;border-radius:16px">
     <h2 style="margin-bottom:10px">SE Manisa Ambar — Sim v2</h2>
     <p style="color:var(--text-muted);font-size:12px;line-height:1.6;margin-bottom:14px">
       FENG 498 senior project · SimPy discrete-event simulation of the Manisa
-      MV-switchgear warehouse. Real ZWM92 dispatch trace (40 804 kit-orders),
-      F400 time-motion derived timing, 6 slotting policies benchmarked.
+      MV-switchgear kitting warehouse. Demand fitted to four months of SAP
+      dispatch records, pick times from a video time-motion study, six slotting
+      policies compared over 20 replications. The scene replays one recorded
+      replication per policy.
     </p>
     <table style="width:100%;font-size:11px;border-collapse:collapse">
       <tr><td style="padding:3px 4px;color:var(--text-dim)">1 / 2 / 3 / 4</td><td>Camera presets (Iso / Top / Plan / Cinematic)</td></tr>
       <tr><td style="padding:3px 4px;color:var(--text-dim)">L / P</td><td>Toggle labels / floor zones</td></tr>
       <tr><td style="padding:3px 4px;color:var(--text-dim)">A</td><td>Analytics sidebar</td></tr>
       <tr><td style="padding:3px 4px;color:var(--text-dim)">H</td><td>Heatmap overlay (picks per rack)</td></tr>
-      <tr><td style="padding:3px 4px;color:var(--text-dim)">Photos btn</td><td>Real warehouse photo dock (appears when web/photos/ has photo1.jpg…)</td></tr>
       <tr><td style="padding:3px 4px;color:var(--text-dim)">Space</td><td>Play / pause timeline</td></tr>
       <tr><td style="padding:3px 4px;color:var(--text-dim)">← / →</td><td>Step ±30 sim-min</td></tr>
       <tr><td style="padding:3px 4px;color:var(--text-dim)">Cmd+Shift+D</td><td>FPS HUD</td></tr>
@@ -669,6 +634,44 @@ const bounds = {
 };
 const center = {x: (bounds.minX + bounds.maxX) / 2, y: (bounds.minY + bounds.maxY) / 2};
 const cadToWorld = (x, y) => new THREE.Vector3((center.x - x) * UNIT, 0, (y - center.y) * UNIT);
+
+// Simulation layout (metres) <-> CAD (cm).
+// config/layout.json was generated from the CAD frame with a fixed affine
+// (scripts/apply_fable5_layout.py):
+//     sim_x = AX * cad_y + BX        sim_y = CY * cad_x + DY
+// so the way back is exact. An earlier version instead fitted an affine over
+// per-bay anchors, assuming every rack numbers its bays in the same direction;
+// B, C, E and H do not, and the fit squeezed the whole animation into a strip
+// a few metres wide.
+const SIM_FROM_CAD = {AX: -0.010998, BX: 53.5266, CY: 0.009868, DY: -17.4013};
+const simToCad = (lx, ly) => [(ly - SIM_FROM_CAD.DY) / SIM_FROM_CAD.CY,
+                              (lx - SIM_FROM_CAD.BX) / SIM_FROM_CAD.AX];
+// The reach-truck depot is a simulation constant (src/config.py
+// REACH_TRUCK_DEPOT_X / _Y); it is not part of layout.json.
+const SIM_RT_DEPOT = [5.0, 35.0];
+const RT_DEPOT_WORLD = cadToWorld(...simToCad(...SIM_RT_DEPOT));
+
+// Walkable floor (CAD cm). LAYOUT._bounds is only the rack block, but the
+// simulation also sends agents around its outside faces and beyond it: to the
+// Kardex stations, the reach-truck depot and a kitting point north of rack A.
+// The slab and the agents' outer limit therefore cover the rack block plus an
+// apron, widened to include those sites and every CAD floor label.
+const floorBounds = (() => {
+  const APRON = 150;
+  const fb = {minX: bounds.minX - APRON, maxX: bounds.maxX + APRON,
+              minY: bounds.minY - APRON, maxY: bounds.maxY + APRON};
+  const include = (x, y, m) => {
+    fb.minX = Math.min(fb.minX, x - m); fb.maxX = Math.max(fb.maxX, x + m);
+    fb.minY = Math.min(fb.minY, y - m); fb.maxY = Math.max(fb.maxY, y + m);
+  };
+  for (const l of LAYOUT.floor_labels || []) include(l.x, l.y, 100);
+  for (const st of SIM_LAYOUT?.kardex_stations || []) include(...simToCad(st.x, st.y), 350);
+  for (const pl of SIM_LAYOUT?.production_lines || []) {
+    if (pl.kitting_point) include(...simToCad(...pl.kitting_point), 200);
+  }
+  include(...simToCad(...SIM_RT_DEPOT), 350);
+  return fb;
+})();
 
 const RACKS_BY_LETTER = new Map();
 for (const r of LAYOUT.racks) {
@@ -793,8 +796,6 @@ const mats = {
   rtMast:     new THREE.MeshStandardMaterial({color: 0x1a4ea0, roughness: 0.55, metalness: 0.30}),
   rtFork:     new THREE.MeshStandardMaterial({color: 0xb8bcc2, roughness: 0.45, metalness: 0.55}),
   rtWheel:    new THREE.MeshStandardMaterial({color: 0x111418, roughness: 0.85}),
-  milkBody:   new THREE.MeshStandardMaterial({color: 0x4a8b3a, roughness: 0.6}),
-  milkCart:   new THREE.MeshStandardMaterial({color: 0x6b6f76, roughness: 0.7, metalness: 0.2}),
   // hava foto seti (2026-06-10): gerçek Kardex VLM gövdesi koyu lacivert,
   // sarı trim — IMG_0739/0746
   kxCab:      new THREE.MeshStandardMaterial({color: 0x1f2f4a, roughness: 0.55, metalness: 0.40}),
@@ -1301,19 +1302,26 @@ function addForkliftDecals() {
 //  FLOOR
 // ────────────────────────────────────────────────────────────────────────────
 function createFloor() {
-  const a = cadToWorld(bounds.minX, bounds.minY);
-  const b = cadToWorld(bounds.maxX, bounds.maxY);
-  const w = Math.abs(b.x - a.x), d = Math.abs(b.z - a.z);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w + 4, d + 4), mats.concrete);
+  const PAD = 1.0;  // slab overhang past the walkable floor (m)
+  const a = cadToWorld(floorBounds.minX, floorBounds.minY);
+  const b = cadToWorld(floorBounds.maxX, floorBounds.maxY);
+  const x0 = Math.min(a.x, b.x) - PAD, x1 = Math.max(a.x, b.x) + PAD;
+  const z0 = Math.min(a.z, b.z) - PAD, z1 = Math.max(a.z, b.z) + PAD;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), mats.concrete);
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2);
+  floor.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
   floor.receiveShadow = true;
   world.add(floor);
 
-  const grid = new THREE.GridHelper(Math.max(w, d) + 4, 32, 0x94a3b8, 0xcbd5e1);
+  // Reference grid, 2 m pitch, clipped to the slab.
+  const pts = [];
+  for (let x = Math.ceil(x0 / 2) * 2; x <= x1; x += 2) pts.push(x, 0, z0, x, 0, z1);
+  for (let z = Math.ceil(z0 / 2) * 2; z <= z1; z += 2) pts.push(x0, 0, z, x1, 0, z);
+  const gridGeo = new THREE.BufferGeometry();
+  gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const grid = new THREE.LineSegments(gridGeo,
+    new THREE.LineBasicMaterial({color: 0xcbd5e1, transparent: true, opacity: 0.30}));
   grid.position.y = 0.025;
-  grid.material.transparent = true;
-  grid.material.opacity = 0.30;
   world.add(grid);
 }
 
@@ -1344,7 +1352,7 @@ function addSpecialObjects() {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-//  ENTITY FACTORIES — operator · reach truck · milk-run · Kardex · kitting
+//  ENTITY FACTORIES — operator · reach truck · Kardex · kitting
 // ────────────────────────────────────────────────────────────────────────────
 // Shared contact-shadow material (lazy singleton)
 let _shadowMat = null;
@@ -1441,41 +1449,6 @@ function createReachTruck(id) {
   return g;
 }
 
-function createMilkRun(id) {
-  const g = new THREE.Group();
-  g.name = `milk-${id}`;
-  g.userData = {kind: 'milkrun', id};
-  // Tractor (green)
-  const tractor = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 1.20), mats.milkBody);
-  tractor.position.set(0, 0.40, 0); tractor.castShadow = true;
-  g.add(tractor);
-  // Cabin
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.55, 0.55), mats.milkBody);
-  cabin.position.set(0, 0.95, -0.05); g.add(cabin);
-  // Carts (2 stacked behind)
-  for (let i = 0; i < 2; i++) {
-    const cart = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.45, 1.05), mats.milkCart);
-    cart.position.set(0, 0.30, -1.35 - i * 1.15); cart.castShadow = true;
-    g.add(cart);
-    // Tow-bar
-    const tow = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.30, 8), mats.milkCart);
-    tow.rotation.x = Math.PI / 2;
-    tow.position.set(0, 0.28, -0.80 - i * 1.15);
-    g.add(tow);
-  }
-  const wheelPositions = [
-    [-0.40, 0.18, 0.40], [0.40, 0.18, 0.40],
-    [-0.40, 0.18, -1.10], [0.40, 0.18, -1.10],
-    [-0.40, 0.18, -2.25], [0.40, 0.18, -2.25]
-  ];
-  for (const [x, y, z] of wheelPositions) {
-    const w = new THREE.Mesh(geos.wheel, mats.rtWheel);
-    w.position.set(x, y, z); w.rotation.z = Math.PI / 2;
-    g.add(w);
-  }
-  return g;
-}
-
 function createKardexVLM(id) {
   const g = new THREE.Group();
   g.name = `kx-${id}`;
@@ -1529,20 +1502,21 @@ function createKittingTable(id, lineLabel) {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-//  ENTITY PLACEMENT — demo positions until M4 wires real playback events.
+//  ENTITY PLACEMENT — resting positions until a timeline drives the agents.
 // ────────────────────────────────────────────────────────────────────────────
-const ENTITIES = {operators: [], rts: [], milkruns: [], kardex: [], kitting: []};
+const ENTITIES = {operators: [], rts: [], kardex: [], kitting: []};
 
 function placeEntities() {
   const lineLabels = LAYOUT.floor_labels.filter(l => l.text.startsWith('(')).sort((a,b) => a.y - b.y);
-  const kittingLabels = LAYOUT.floor_labels.filter(l => l.text.includes('KITTING')).sort((a,b) => a.y - b.y);
-  const putawayLabels = LAYOUT.floor_labels.filter(l => l.text.includes('PUTAWAY')).sort((a,b) => a.y - b.y);
+  const nLbl = Math.max(1, lineLabels.length);
 
-  // 8 operators at production-line stations (one per line label, fallback by repetition)
+  // 8 operators waiting at the production-line cells until a timeline drives
+  // them. There are more operators than labelled cells, so the later ones
+  // stand one step further back instead of on top of the first ones.
   for (let i = 0; i < 8; i++) {
     const op = createOperator(i + 1);
-    const lbl = lineLabels[i % Math.max(1, lineLabels.length)] || {x: bounds.minX + 600, y: bounds.minY + 400 + i * 400};
-    const p = cadToWorld(lbl.x - 180, lbl.y + ((i % 2 === 0) ? -120 : 120));
+    const lbl = lineLabels[i % nLbl] || {x: bounds.minX + 600, y: bounds.minY + 400 + i * 400};
+    const p = cadToWorld(lbl.x - 180 - 90 * Math.floor(i / nLbl), lbl.y + ((i % 2 === 0) ? -120 : 120));
     op.position.set(p.x, 0, p.z);
     op.userData.baseY = 0;
     op.userData.baseX = p.x; op.userData.baseZ = p.z;
@@ -1550,56 +1524,55 @@ function placeEntities() {
     entityGroup.add(op);
     ENTITIES.operators.push(op);
   }
-  // 7 reach trucks parked at the SOUTH depot row (loading-dock convention).
-  // Single line along y = bounds.minY - 60 cm, x evenly distributed across the floor.
-  const depotY = bounds.minY - 80;
-  const depotX0 = bounds.minX + 400;
-  const depotX1 = bounds.maxX - 400;
+  // 7 reach trucks parked in a row at the simulation's depot, facing the
+  // racks. The simulation uses a single depot point; each truck keeps its own
+  // slot next to it (see TimelinePlayer._refreshEntityPositions).
+  const [depotX, depotY] = simToCad(...SIM_RT_DEPOT);
   for (let i = 0; i < 7; i++) {
     const rt = createReachTruck(i + 1);
-    const cadX = depotX0 + ((depotX1 - depotX0) * i) / 6;
-    const p = cadToWorld(cadX, depotY);
+    const p = cadToWorld(depotX + (i - 3) * 130, depotY + 130);
     rt.position.set(p.x, 0, p.z);
-    rt.rotation.y = 0; // all facing north into the warehouse
+    rt.rotation.y = Math.PI; // facing south, into the warehouse
     rt.userData.baseX = p.x; rt.userData.baseZ = p.z;
+    rt.userData.park = {x: p.x, z: p.z};
     rt.userData.phase = i * 0.4;
     entityGroup.add(rt);
     ENTITIES.rts.push(rt);
   }
-  // 7 milk-runs staged along the EAST service corridor (between racks and east wall).
-  const mrX = bounds.maxX - 80;
-  for (let i = 0; i < 7; i++) {
-    const m = createMilkRun(i + 1);
-    const cadY = bounds.minY + 350 + (i * (bounds.maxY - bounds.minY - 700)) / 6;
-    const p = cadToWorld(mrX, cadY);
-    m.position.set(p.x, 0, p.z);
-    m.rotation.y = -Math.PI / 2; // facing west into the racks
-    m.userData.baseX = p.x; m.userData.baseZ = p.z;
-    m.userData.phase = i * 0.5;
-    entityGroup.add(m);
-    ENTITIES.milkruns.push(m);
-  }
-  // 4 Kardex VLM cabinets along the WEST wall, INSIDE the floor footprint.
-  const kxX = bounds.minX + 180;
-  const kxYs = [
-    bounds.minY + (bounds.maxY - bounds.minY) * 0.18,
-    bounds.minY + (bounds.maxY - bounds.minY) * 0.40,
-    bounds.minY + (bounds.maxY - bounds.minY) * 0.62,
-    bounds.minY + (bounds.maxY - bounds.minY) * 0.84,
-  ];
+  // 4 Kardex VLM cabinets. With the simulation layout loaded they stand right
+  // behind the simulation's Kardex stations, pick window towards the operator;
+  // without it they fall back to a row along the west wall.
+  const kxStations = SIM_LAYOUT?.kardex_stations || [];
   for (let i = 0; i < 4; i++) {
     const k = createKardexVLM(i + 1);
-    const p = cadToWorld(kxX, kxYs[i]);
+    let p;
+    if (kxStations[i]) {
+      const [cx, cy] = simToCad(kxStations[i].x, kxStations[i].y);
+      p = cadToWorld(cx, cy + 150);
+      k.rotation.y = Math.PI;      // pick window faces south, towards the racks
+    } else {
+      p = cadToWorld(bounds.minX + 180, bounds.minY + (bounds.maxY - bounds.minY) * (0.18 + 0.22 * i));
+      k.rotation.y = Math.PI / 2;  // door facing east (into the warehouse)
+    }
     k.position.set(p.x, 0, p.z);
-    k.rotation.y = Math.PI / 2; // door facing east (into warehouse)
     entityGroup.add(k);
     ENTITIES.kardex.push(k);
   }
-  // 8 kitting tables — one per production line label (next to the operator).
-  for (let i = 0; i < 8; i++) {
-    const lbl = lineLabels[i % Math.max(1, lineLabels.length)] || {text: `Line ${i+1}`, x: bounds.minX + 600, y: bounds.minY + 400 + i * 400};
-    const t = createKittingTable(i + 1, lbl.text ? lbl.text.replace(/[()]/g, '') : `Line ${i + 1}`);
+  // One kitting table per labelled production-line cell...
+  lineLabels.forEach((lbl, i) => {
+    const t = createKittingTable(i + 1, lbl.text.replace(/[()]/g, ''));
     const p = cadToWorld(lbl.x - 280, lbl.y);
+    t.position.set(p.x, 0, p.z);
+    entityGroup.add(t);
+    ENTITIES.kitting.push(t);
+  });
+  // ...plus one at the simulation's shared kitting point, where the kits of
+  // every line without a labelled cell are delivered.
+  if (SIM_LAYOUT?.kitting) {
+    const kz = SIM_LAYOUT.kitting;
+    const [cx, cy] = simToCad(kz.x + kz.width_m / 2, kz.y + kz.depth_m / 2);
+    const t = createKittingTable(lineLabels.length + 1, 'Other lines');
+    const p = cadToWorld(cx, cy + 110);
     t.position.set(p.x, 0, p.z);
     entityGroup.add(t);
     ENTITIES.kitting.push(t);
@@ -1607,7 +1580,7 @@ function placeEntities() {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-//  IDLE ANIMATION (until M4 plays back JSONL timeline)
+//  IDLE ANIMATION
 // ────────────────────────────────────────────────────────────────────────────
 const clock = new THREE.Clock();
 function animateIdle(t, dt) {
@@ -1626,7 +1599,6 @@ function animateIdle(t, dt) {
       for (const w of rt.userData.wheels) w.rotation.x += dt * 1.2;
     }
   }
-  // Milkruns: wheel rotation (re-use rt wheel mat; not stored, skip individual rotation)
   // Kardex: carousel rotate
   for (const k of ENTITIES.kardex) {
     if (k.userData.carousel) k.userData.carousel.rotation.z += dt * 0.5;
@@ -1639,20 +1611,20 @@ function animateIdle(t, dt) {
 const activeHighlights = [];
 
 function findRackBayCenter(letter, bay) {
-  const rows = (RACKS_BY_LETTER.get(letter) || []).filter(r => !r.skip);
-  if (!rows.length) return null;
+  // Preferred: the simulation's own bay centre (the same linear interpolation
+  // as src/warehouse.py::_bay_center) mapped into the scene. The highlight then
+  // lands where the simulated operator actually stops, whichever way the rack
+  // numbers its bays.
   const simRack = SIM_LAYOUT?.racks?.find(r => r.id === letter);
   if (simRack?.segments?.length) {
-    for (let si = 0; si < simRack.segments.length; si++) {
-      const seg = simRack.segments[si];
+    for (const seg of simRack.segments) {
       const start = seg.bay_code_start || 1;
       if (bay < start || bay >= start + seg.bays) continue;
-      const row = rows[Math.min(si, rows.length - 1)];
-      const local = bay - start + 1;
-      const p = rackRowLocalBayCenter(row, local);
-      if (p) return p;
+      return layoutMToWorld(simSegmentBayCenter(seg, bay));
     }
   }
+  // Fallback when the simulation layout is unavailable: walk the drawn rows.
+  const rows = (RACKS_BY_LETTER.get(letter) || []).filter(r => !r.skip);
   let acc = 0;
   for (const row of rows) {
     if (bay - acc <= row.bays && bay - acc > 0) {
@@ -1674,7 +1646,6 @@ function rackRowLocalBayCenter(row, local) {
   return cadToWorld(otherC, center);
 }
 
-let layoutAffine = null;
 function simSegmentBayCenter(seg, bayCode) {
   const start = seg.bay_code_start || 1;
   const local = bayCode - start;
@@ -1685,77 +1656,10 @@ function simSegmentBayCenter(seg, bayCode) {
   ];
 }
 
-function solve3(a, b) {
-  const m = a.map((row, i) => row.concat([b[i]]));
-  for (let col = 0; col < 3; col++) {
-    let pivot = col;
-    for (let r = col + 1; r < 3; r++) {
-      if (Math.abs(m[r][col]) > Math.abs(m[pivot][col])) pivot = r;
-    }
-    if (Math.abs(m[pivot][col]) < 1e-9) return null;
-    [m[col], m[pivot]] = [m[pivot], m[col]];
-    const div = m[col][col];
-    for (let c = col; c < 4; c++) m[col][c] /= div;
-    for (let r = 0; r < 3; r++) {
-      if (r === col) continue;
-      const f = m[r][col];
-      for (let c = col; c < 4; c++) m[r][c] -= f * m[col][c];
-    }
-  }
-  return [m[0][3], m[1][3], m[2][3]];
-}
-
-function fitLayoutAffine() {
-  if (layoutAffine !== null) return layoutAffine;
-  if (!SIM_LAYOUT?.racks?.length) { layoutAffine = false; return null; }
-  const rowsByLetter = RACKS_BY_LETTER;
-  const anchors = [];
-  for (const rack of SIM_LAYOUT.racks) {
-    // U and J are excluded from the fit. Tarihçe: Fable5 geçişinden (2026-06-10)
-    // önce sketch-dönemi U/J koordinatları affine'i zehirliyordu (rezidü 8.1 m
-    // vs 1.5 m). Geçiş sonrası layout.json TAM affine ile üretildiği için A-I
-    // anchor'ları kesin fit veriyor; U/J artık dahil edilse de sonuç değişmez —
-    // sıfır-risk için dışarıda bırakıldılar.
-    if (rack.id === 'U' || rack.id === 'J') continue;
-    const rows = (rowsByLetter.get(rack.id) || []).filter(r => !r.skip);
-    if (!rows.length) continue;
-    for (let si = 0; si < rack.segments.length; si++) {
-      const seg = rack.segments[si];
-      const row = rows[Math.min(si, rows.length - 1)];
-      const start = seg.bay_code_start || 1;
-      for (let bay = start; bay < start + seg.bays; bay++) {
-        const local = bay - start + 1;
-        const world = rackRowLocalBayCenter(row, local);
-        if (!world) continue;
-        const [lx, ly] = simSegmentBayCenter(seg, bay);
-        anchors.push({lx, ly, wx: world.x, wz: world.z});
-      }
-    }
-  }
-  if (anchors.length < 3) { layoutAffine = false; return null; }
-  const xtx = [[0,0,0],[0,0,0],[0,0,0]];
-  const xtyX = [0,0,0], xtyZ = [0,0,0];
-  for (const p of anchors) {
-    const v = [p.lx, p.ly, 1];
-    for (let r = 0; r < 3; r++) {
-      xtyX[r] += v[r] * p.wx;
-      xtyZ[r] += v[r] * p.wz;
-      for (let c = 0; c < 3; c++) xtx[r][c] += v[r] * v[c];
-    }
-  }
-  const cx = solve3(xtx, xtyX);
-  const cz = solve3(xtx, xtyZ);
-  layoutAffine = (cx && cz) ? {cx, cz} : false;
-  return layoutAffine || null;
-}
-
+// Simulation layout (metres) -> scene.
 function layoutMToWorld(xy) {
   if (!xy || xy.length < 2) return null;
-  const fit = fitLayoutAffine();
-  if (!fit) return new THREE.Vector3(xy[0], 0, -xy[1]);
-  const x = fit.cx[0] * xy[0] + fit.cx[1] * xy[1] + fit.cx[2];
-  const z = fit.cz[0] * xy[0] + fit.cz[1] * xy[1] + fit.cz[2];
-  return new THREE.Vector3(x, 0, z);
+  return cadToWorld(...simToCad(xy[0], xy[1]));
 }
 
 function timelinePointToWorld(xy, coordSystem = 'layout_m') {
@@ -1789,14 +1693,14 @@ function worldRouterGeo() {
     if (r.skip) continue;
     obs.push(rectOf(r.x0, r.y0, r.x1, r.y1));
   }
-  // Floor frame: thin blockers just outside the slab so no agent ever
-  // walks off the rendered floor.
-  const B = LAYOUT._bounds, T = 500;
+  // Floor frame: blockers just outside the walkable floor so no agent ever
+  // walks off the rendered slab.
+  const B = floorBounds, T = 500;
   const frame = [
-    rectOf(B.min_x - T, B.min_y - T, B.max_x + T, B.min_y),
-    rectOf(B.min_x - T, B.max_y, B.max_x + T, B.max_y + T),
-    rectOf(B.min_x - T, B.min_y, B.min_x, B.max_y),
-    rectOf(B.max_x, B.min_y, B.max_x + T, B.max_y),
+    rectOf(B.minX - T, B.minY - T, B.maxX + T, B.minY),
+    rectOf(B.minX - T, B.maxY, B.maxX + T, B.maxY + T),
+    rectOf(B.minX - T, B.minY, B.minX, B.maxY),
+    rectOf(B.maxX, B.minY, B.maxX + T, B.maxY),
   ];
   // West work-cell strip (between the U leg and the rack-row west ends):
   // KITTING/PUTAWAY/GMH floor cells per the CAD — REACH TRUCKS do not
@@ -1982,17 +1886,21 @@ function updateHighlights(t) {
 const easeInOutCubic = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
 const VIEW_PRESETS = {
-  iso:          {pos: [24, 24, 36],   target: [0, 2.25, 0]},
-  top:          {pos: [0, 60, 0.001], target: [0, 0, 0]},
-  plan:         {pos: [22, 30, 22],   target: [0, 1.5, 0]},
-  cinematic:    {pos: [-30, 8, 26],   target: [0, 2.0, 0]},
-  // presentation.html cinematic presets (tuned against scene bounds)
-  aisle_inside: {pos: [-6, 1.8, 10],  target: [2, 2.0, 0]},   // floor-level, inside an aisle
-  rt_floor:     {pos: [12, 3.5, 22],  target: [0, 1.0, 0]},   // reach-truck eye level
-  kardex_wall:  {pos: [16, 6, -6],    target: [22, 4.0, 0]},  // Kardex carousels, west wall
-  overview_wide:{pos: [0, 46, 34],    target: [0, 2.0, 0]},   // tilted overhead overview
-  agent_follow: {pos: [14, 11, 16],   target: [0, 1.3, 0]},   // elevated behind-agent chase
+  iso:          {pos: [26, 27, 39],   target: [0, 2.25, 0]},
+  top:          {pos: [0, 70, 0.001], target: [0, 0, 0]},
+  plan:         {pos: [24, 33, 24],   target: [0, 1.5, 0]},
+  cinematic:    {pos: [-32, 8, 28],   target: [0, 2.0, 0]},
 };
+// The presets are written relative to the centre of the walkable floor, which
+// reaches further north than the rack block the scene origin sits on.
+{
+  const a = cadToWorld(floorBounds.minX, floorBounds.minY);
+  const b = cadToWorld(floorBounds.maxX, floorBounds.maxY);
+  const cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2;
+  for (const v of Object.values(VIEW_PRESETS)) {
+    v.pos[0] += cx; v.pos[2] += cz; v.target[0] += cx; v.target[2] += cz;
+  }
+}
 
 let tween = null;
 function tweenCamera(preset, ms = 900) {
@@ -2033,7 +1941,7 @@ let followTarget = null;
 function setFollow(id) {
   if (id === 'none') { followTarget = null; }
   else {
-    const groups = {op: ENTITIES.operators, rt: ENTITIES.rts, milk: ENTITIES.milkruns};
+    const groups = {op: ENTITIES.operators, rt: ENTITIES.rts};
     const [kind, num] = id.split('-');
     const list = groups[kind];
     if (list) followTarget = list[parseInt(num) - 1] || null;
@@ -2060,8 +1968,8 @@ function updateFollow() {
   if (controls) controls.target.lerp(new THREE.Vector3(p.x, 1.3, p.z), 0.05);
   camera.position.lerp(desired, 0.05);
 }
-// Very slow orbit drift for "steady framed shot" presentation slides — gives the
-// wide cinematic shots a little life without chasing any agent. Off by default.
+// Very slow orbit drift for steady framed shots, without chasing any agent.
+// Off by default; reachable through window.SIM_V2.
 function setCinematicDrift(on, speed = 0.25) {
   if (!controls) return;
   controls.autoRotate = !!on;
@@ -2069,9 +1977,8 @@ function setCinematicDrift(on, speed = 0.25) {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-//  KPI HUD UPDATE (demo values until M4 wires real timeline)
+//  KPI HUD UPDATE
 // ────────────────────────────────────────────────────────────────────────────
-const KPI_DEMO = {walk: 80.5, lead: 3.12, rtutil: 2.3, oputil: 7.3, orders: 0};
 function setKPIs(walk, lead, rtu, opu, orders, simMin) {
   document.getElementById('kpi-walk').textContent = walk.toFixed(1);
   document.getElementById('kpi-lead').textContent = lead.toFixed(2);
@@ -2109,7 +2016,7 @@ function showToast(msg) {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-//  TIMELINE PLAYER (M4) — JSONL event stream → entity motion + KPI HUD
+//  TIMELINE PLAYER — JSONL event stream → entity motion + KPI HUD
 // ────────────────────────────────────────────────────────────────────────────
 const POLICIES = [
   {key: 'baseline_actual_sap',        label: 'Baseline (Actual SAP)'},
@@ -2395,10 +2302,16 @@ class TimelinePlayer {
     for (const rt of ENTITIES.rts) {
       const id = j + 1;
       const tr = this.rtTracks.get(id);
-      const p = this._trackPos(tr, t, 'rt');
+      let p = this._trackPos(tr, t, 'rt');
+      // The simulation parks every idle truck on one depot point. Show each
+      // one in its own slot beside it instead of seven trucks in one spot.
+      const park = rt.userData.park;
+      if (p && park && Math.hypot(p.x - RT_DEPOT_WORLD.x, p.z - RT_DEPOT_WORLD.z) < 0.6) {
+        p = {x: park.x, z: park.z, hx: 0, hz: -1};
+      }
       if (p) {
         const dx = p.x - rt.position.x, dz = p.z - rt.position.z;
-        if (Math.hypot(dx, dz) > 3) {
+        if (Math.hypot(dx, dz) > 6) {
           rt.position.x = p.x; rt.position.z = p.z;
         } else {
           rt.position.x += dx * 0.3; rt.position.z += dz * 0.3;
@@ -2549,9 +2462,9 @@ else if (urlView === 'plan') tweenCamera('plan', 0);
 else if (urlView === 'cinematic') tweenCamera('cinematic', 0);
 else tweenCamera('iso', 0);
 
-// Embed mode (?embed=1): hide the viewer's own HUD chrome so it can serve as a
-// clean 3D backdrop inside presentation.html. The viewer's own keyboard
-// listeners are guarded below so navigation keys reach the parent presentation.
+// Embed mode (?embed=1): hide the viewer's own HUD chrome so the scene can be
+// used as a clean 3D backdrop inside another page. The viewer's own keyboard
+// listeners are guarded below so navigation keys reach the embedding page.
 const urlEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
 if (urlEmbed) {
   document.body.classList.add('embed');
@@ -2579,16 +2492,9 @@ document.getElementById('btn-toggle-plan').addEventListener('click', e => {
   planGroup.visible = !planGroup.visible;
   e.currentTarget.classList.toggle('active', planGroup.visible);
 });
-document.getElementById('btn-pick-demo').addEventListener('click', () => {
-  const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-  const letter = letters[Math.floor(Math.random() * letters.length)];
-  const bay = 1 + Math.floor(Math.random() * 10);
-  const level = 1 + Math.floor(Math.random() * 6);
-  highlightPick(letter, bay, level, 0);
-});
 
 document.addEventListener('keydown', e => {
-  if (urlEmbed) return;  // navigation keys belong to the parent presentation
+  if (urlEmbed) return;  // navigation keys belong to the embedding page
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   if (e.key === '1') tweenCamera('iso');
   else if (e.key === '2') tweenCamera('top');
@@ -2600,9 +2506,8 @@ document.addEventListener('keydown', e => {
     document.getElementById('fps').classList.toggle('on');
     e.preventDefault();
   } else if (e.key === ' ') {
-    // Space toggles playback (or fires test pick when timeline not loaded)
+    // Space toggles playback
     if (player.loaded) player.toggle();
-    else document.getElementById('btn-pick-demo').click();
     e.preventDefault();
   } else if (e.key === 'ArrowLeft') {
     if (player.loaded) player.step(-30);
@@ -2620,9 +2525,21 @@ for (const p of POLICIES) {
   sel.appendChild(opt);
 }
 sel.value = POLICIES[0].key;
+// Load a policy's timeline, start it, and refresh the panels that show "the
+// policy being played" (compare cards, bottleneck, heatmap fallback).
+function loadPolicyTimeline(p) {
+  player.pause();
+  return player.load(p.key, p.label).then(() => {
+    if (!player.loaded || player._policyKey !== p.key) return;
+    player.play();
+    renderCompare();
+    renderBottleneck();
+    if (_heatmapPolicyKey === p.key) renderHeatmapChart();
+  });
+}
 sel.addEventListener('change', () => {
   const p = POLICIES.find(x => x.key === sel.value);
-  if (p) { player.pause(); player.load(p.key, p.label).then(() => player.play()); }
+  if (p) loadPolicyTimeline(p);
 });
 document.getElementById('btn-play').addEventListener('click', () => player.toggle());
 document.getElementById('btn-step-back').addEventListener('click', () => player.step(-30));
@@ -2640,7 +2557,7 @@ scrubEl.addEventListener('input', () => {
 scrubEl.addEventListener('change', () => { scrubDragging = false; });
 
 // Kick off the first policy load (auto-play once loaded)
-player.load(POLICIES[0].key, POLICIES[0].label).then(() => { if (player.loaded) player.play(); });
+loadPolicyTimeline(POLICIES[0]);
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -2654,8 +2571,6 @@ window.addEventListener('resize', () => {
 // ────────────────────────────────────────────────────────────────────────────
 let lastFpsT = performance.now();
 let frameCount = 0;
-let demoOrders = 0;
-let demoLastOrderT = 0;
 
 function animate() {
   const dt = clock.getDelta();
@@ -2666,20 +2581,7 @@ function animate() {
   animateIdle(t, dt);
   updateHighlights(t);
 
-  if (player.loaded) {
-    player.tick(dt);
-  } else {
-    // Fallback demo until first JSONL has loaded
-    const simMin = t * 8;
-    setKPIs(
-      KPI_DEMO.walk + Math.sin(t * 0.1) * 1.2,
-      KPI_DEMO.lead + Math.sin(t * 0.08) * 0.15,
-      KPI_DEMO.rtutil + (1 + Math.sin(t * 0.15) * 0.5),
-      KPI_DEMO.oputil + (1 + Math.sin(t * 0.12) * 0.7),
-      demoOrders,
-      simMin
-    );
-  }
+  if (player.loaded) player.tick(dt);
 
   if (controls) controls.update();
   if (composer) composer.render();
@@ -2729,13 +2631,14 @@ const DATA_PATHS = {
   policy:      ['./data/policy_summary.json', '../output/policy_summary.json'],
   validation:  ['./data/validation_report.json', '../output/validation_report.json'],
   sensitivity: ['./data/sensitivity.json', '../output/sensitivity.json'],
-  zwm92:       ['./data/zwm92_summary.json', '../output/zwm92_summary.json'],
-  timing:      ['./data/timing_study_f400.json', '../output/timing_study_f400.json'],
   prep:        ['./data/preprocess_stats.json', '../output/preprocess_stats.json'],
   stats:       ['./data/policy_stats.json', '../output/policy_stats.json'],
+  stress:      ['./data/stress_test.json', '../output/stress_test.json'],
 };
+// Per-rack pick counts of the recorded replication. There is no file for the
+// Actual-SAP baseline (its per-policy exports were withdrawn with the partner
+// data); for that policy the counts are tallied from the playback timeline.
 const POLICY_RACK_CSV = {
-  baseline_actual_sap:        ['./data/baseline_actual_sap_picks_per_rack.csv', '../output/baseline_actual_sap_picks_per_rack.csv'],
   baseline_heuristic:         ['./data/baseline_heuristic_picks_per_rack.csv', '../output/baseline_heuristic_picks_per_rack.csv'],
   usage_based_abc:            ['./data/usage-based_abc_picks_per_rack.csv', '../output/usage-based_abc_picks_per_rack.csv'],
   double_abc:                 ['./data/double_abc_picks_per_rack.csv', '../output/double_abc_picks_per_rack.csv'],
@@ -2745,19 +2648,18 @@ const POLICY_RACK_CSV = {
   line_aware_slotting:        ['./data/line-aware_slotting_picks_per_rack.csv', '../output/line-aware_slotting_picks_per_rack.csv'],
 };
 
-const DASH = {policy: null, validation: null, sensitivity: null, zwm92: null, timing: null, prep: null, stats: null, charts: {}};
+const DASH = {policy: null, validation: null, sensitivity: null, prep: null, stats: null, stress: null, charts: {}};
 
 async function loadAllData() {
-  const [policy, validation, sensitivity, zwm92, timing, prep, stats] = await Promise.all([
+  const [policy, validation, sensitivity, prep, stats, stress] = await Promise.all([
     fetchJSON(DATA_PATHS.policy),
     fetchJSON(DATA_PATHS.validation),
     fetchJSON(DATA_PATHS.sensitivity),
-    fetchJSON(DATA_PATHS.zwm92),
-    fetchJSON(DATA_PATHS.timing),
     fetchJSON(DATA_PATHS.prep),
     fetchJSON(DATA_PATHS.stats),
+    fetchJSON(DATA_PATHS.stress),
   ]);
-  Object.assign(DASH, {policy, validation, sensitivity, zwm92, timing, prep, stats});
+  Object.assign(DASH, {policy, validation, sensitivity, prep, stats, stress});
   renderAllPanels();
 }
 
@@ -2784,8 +2686,6 @@ function renderAllPanels() {
   renderValidation();
   renderSensitivity();
   renderHeatmap();
-  renderDriver();
-  renderTiming();
   renderData();
   renderDefense();
 }
@@ -2942,26 +2842,19 @@ function renderValidation() {
 
 function renderSensitivity() {
   if (!DASH.sensitivity) return;
-  const baseW = DASH.sensitivity.baseline.avg_walk_distance;
-  const entries = Object.entries(DASH.sensitivity.perturbations);
+  const base = DASH.sensitivity.baseline.avg_lead_time;
   const items = [];
-  for (const [param, info] of entries) {
+  for (const [param, info] of Object.entries(DASH.sensitivity.perturbations)) {
     const runs = info.runs || {};
-    const loRun = runs.low || {}, hiRun = runs.high || {};
-    const lo = (loRun.kpis || {}).avg_walk_distance ?? baseW;
-    const hi = (hiRun.kpis || {}).avg_walk_distance ?? baseW;
-    items.push({param: info.label || param, lo: lo - baseW, hi: hi - baseW, range: Math.abs(lo-baseW) + Math.abs(hi-baseW)});
+    const lo = ((runs.low || {}).kpis || {}).avg_lead_time ?? base;
+    const hi = ((runs.high || {}).kpis || {}).avg_lead_time ?? base;
+    items.push({param: info.label || param, lo: lo - base, hi: hi - base, swing: Math.abs(hi - lo) / base});
   }
-  items.sort((a, b) => b.range - a.range);
-  // Flat bars are a FINDING, not a rendering bug: walk distance is set by
-  // rack geometry, so ±25% on timing constants barely moves it — only the
-  // arrival-rate knob has visible effect. Say so under the chart.
+  items.sort((a, b) => b.swing - a.swing);
   const sensNote = document.getElementById('sens-note');
   if (sensNote) {
-    const maxRange = items.length ? Math.max(...items.map(x => x.range)) : 0;
-    sensNote.textContent = maxRange < 1.0
-      ? 'Bars ≈ 0 except arrival rate: walk distance is governed by rack geometry, not pick-time constants — robustness to timing uncertainty (the IAT bar confirms the model responds to demand).'
-      : '';
+    const top = items.slice(0, 3).map(x => `${x.param} (${(x.swing * 100).toFixed(1)}%)`).join(', ');
+    sensNote.textContent = `Baseline ${base.toFixed(2)} min. Largest swings (range / baseline): ${top}.`;
   }
   chartDestroy('sens');
   const ctx = document.getElementById('chart-sens');
@@ -2970,8 +2863,8 @@ function renderSensitivity() {
     data: {
       labels: items.map(x => x.param),
       datasets: [
-        {label: 'Low Δwalk (m)',  data: items.map(x => x.lo), backgroundColor: 'rgba(248,113,113,0.78)', borderRadius: 3},
-        {label: 'High Δwalk (m)', data: items.map(x => x.hi), backgroundColor: 'rgba(74,222,128,0.78)', borderRadius: 3}
+        {label: '−20% (min)', data: items.map(x => x.lo), backgroundColor: 'rgba(56,189,248,0.78)', borderRadius: 3},
+        {label: '+20% (min)', data: items.map(x => x.hi), backgroundColor: 'rgba(251,191,36,0.78)', borderRadius: 3}
       ]
     },
     options: chartCommon({indexAxis: 'y'})
@@ -2991,11 +2884,32 @@ async function renderHeatmap() {
   sel.onchange = () => { _heatmapPolicyKey = sel.value; renderHeatmapChart(); };
   await renderHeatmapChart();
 }
+// Per-rack pick counts of the timeline that is currently loaded for playback.
+function rackCountsFromTimeline() {
+  const counts = new Map();
+  for (const ev of player.events) {
+    if (ev.type === 'pick') counts.set(ev.rack, (counts.get(ev.rack) || 0) + 1);
+    else if (ev.type === 'kardex_pick') counts.set('KDX', (counts.get('KDX') || 0) + 1);
+  }
+  return [...counts].sort(([a], [b]) => a.localeCompare(b))
+                    .map(([rack_id, pick_count]) => ({rack_id, pick_count}));
+}
 async function renderHeatmapChart() {
-  const csv = await fetchCSV(POLICY_RACK_CSV[_heatmapPolicyKey] || []);
-  if (!csv) return;
-  const rows = parseCSV(csv);
+  const key = _heatmapPolicyKey;
+  const note = document.getElementById('heat-note');
+  const paths = POLICY_RACK_CSV[key];
+  const csv = paths ? await fetchCSV(paths) : null;
+  let rows = null;
+  if (csv) rows = parseCSV(csv);
+  else if (player.loaded && player._policyKey === key) rows = rackCountsFromTimeline();
+  if (key !== _heatmapPolicyKey) return;  // selection changed while loading
   chartDestroy('heat');
+  DASH._lastHeatmap = rows;
+  if (!rows) {
+    if (note) note.textContent = 'No per-rack file is published for this policy. Select it in the playback bar and its picks are counted from the timeline.';
+    return;
+  }
+  if (note) note.textContent = 'Picks of the replication recorded for playback (the last of the 20, seed 61). KDX = Kardex.';
   DASH.charts['heat'] = new Chart(document.getElementById('chart-heat'), {
     type: 'bar',
     data: {
@@ -3004,7 +2918,6 @@ async function renderHeatmapChart() {
     },
     options: chartCommon()
   });
-  DASH._lastHeatmap = rows;
 }
 
 const heatmapOverlays = [];
@@ -3043,67 +2956,6 @@ function applyHeatmapOverlay() {
   }
 }
 
-function renderDriver() {
-  if (!DASH.zwm92) return;
-  const z = DASH.zwm92;
-  const batchCards = z.batch_size_mean != null ? `
-    <div class="kpi-card"><div class="ttl">Batch size (mean)</div><div class="num">${z.batch_size_mean.toFixed(2)}<span class="unit">kits</span></div></div>
-    <div class="kpi-card"><div class="ttl">Batch size (max)</div><div class="num">${z.batch_size_max}</div></div>
-    <div class="kpi-card"><div class="ttl">Dispatch batches</div><div class="num">${z.n_batches.toLocaleString()}</div></div>
-    <div class="kpi-card"><div class="ttl">Orders / active day</div><div class="num">${z.orders_per_active_day.toFixed(0)}</div></div>` : '';
-  document.getElementById('drv-cards').innerHTML = `
-    <div class="kpi-card"><div class="ttl">Inter-batch IAT</div><div class="num">${z.iat_within_shift_mean.toFixed(2)}<span class="unit">min</span></div></div>
-    <div class="kpi-card"><div class="ttl">IAT (calendar)</div><div class="num">${z.iat_calendar_mean.toFixed(2)}<span class="unit">min</span></div></div>
-    <div class="kpi-card"><div class="ttl">Orders built</div><div class="num">${z.orders_built.toLocaleString()}</div></div>
-    <div class="kpi-card"><div class="ttl">Distinct/kit (mean)</div><div class="num">${z.n_distinct_per_kit_mean.toFixed(2)}</div></div>
-    ${batchCards}
-  `;
-  const lines = z.lines || {};
-  const lineLabels = Object.keys(lines).sort((a, b) => lines[b] - lines[a]).slice(0, 10);
-  chartDestroy('drv-lines');
-  DASH.charts['drv-lines'] = new Chart(document.getElementById('chart-drv-lines'), {
-    type: 'doughnut',
-    data: {
-      labels: lineLabels,
-      datasets: [{data: lineLabels.map(l => lines[l]), backgroundColor: [
-        '#38bdf8','#4ade80','#fbbf24','#f87171','#a78bfa','#f472b6','#fb923c','#22d3ee','#84cc16','#94a3b8']}]
-    },
-    options: Object.assign(chartCommon({plugins: {legend: {position: 'right', labels: {color:'#cbd5e1', font:{size:9}, boxWidth:10}}, tooltip: chartCommon().plugins.tooltip}}), {scales: {}})
-  });
-  const batchNote = z.batch_size_mean != null
-    ? ` SAP dispatches kits in BURSTS: ${z.n_batches.toLocaleString()} same-timestamp ` +
-      `batches (mean ${z.batch_size_mean.toFixed(2)}, max ${z.batch_size_max} kits) over ` +
-      `${z.active_days} active days — the driver samples empirical inter-batch gaps + ` +
-      `batch sizes to reproduce the real ~${z.orders_per_active_day.toFixed(0)} kit-orders/day.`
-    : '';
-  document.getElementById('drv-pmf-text').textContent =
-    `Mean ${z.n_distinct_per_kit_mean.toFixed(2)} distinct materials/kit ` +
-    `(qty-expanded mean ${z.n_picks_per_kit_mean.toFixed(2)}/kit). N=${z.orders_built.toLocaleString()} kits.` +
-    batchNote;
-}
-
-function renderTiming() {
-  if (!DASH.timing) return;
-  const cats = DASH.timing.category_stats || {};
-  // Skip zero-observation categories (e.g. ascend_rt: all stats null).
-  const keys = Object.keys(cats).filter(k => cats[k] && cats[k].mean_s != null);
-  chartDestroy('timing');
-  DASH.charts['timing'] = new Chart(document.getElementById('chart-timing'), {
-    type: 'bar',
-    data: {
-      labels: keys,
-      datasets: [
-        {label: 'Mean (s)',   data: keys.map(k => cats[k].mean_s),   backgroundColor: 'rgba(56,189,248,0.78)', borderRadius: 3},
-        {label: 'p95 (s)',    data: keys.map(k => cats[k].p95_s),    backgroundColor: 'rgba(251,191,36,0.78)', borderRadius: 3},
-      ]
-    },
-    options: chartCommon({scales: {x: {ticks: {color:'#94a3b8', font:{size:8}, maxRotation: 45}, grid: {color:'rgba(255,255,255,0.06)'}}, y: chartCommon().scales.y}})
-  });
-  const rows = keys.map(k => `<tr><td>${k}</td><td class="r">${cats[k].n}</td><td class="r">${cats[k].mean_s.toFixed(2)}</td><td class="r">${cats[k].stdev_s != null ? cats[k].stdev_s.toFixed(2) : '—'}</td></tr>`).join('');
-  document.getElementById('timing-table').innerHTML =
-    `<table><thead><tr><th>Category</th><th class="r">n</th><th class="r">mean (s)</th><th class="r">stdev</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-
 function renderData() {
   if (!DASH.prep) return;
   const p = DASH.prep;
@@ -3118,7 +2970,7 @@ function renderDefense() {
   renderCostROI();
   renderPareto();
   renderBottleneck();
-  renderReslot();
+  renderStress();
 }
 
 function renderCostROI() {
@@ -3127,24 +2979,28 @@ function renderCostROI() {
   const days  = parseFloat(document.getElementById('x-days').value)  || 250;
   const reslot = parseFloat(document.getElementById('x-reslot').value) || 35000;
   const baseline = DASH.policy['Baseline (Actual SAP)'] || {};
-  const baseLead = baseline.avg_lead_time || 0;
-  const baseOrders = baseline.orders_completed || 0;
-  // Time saved per order in min → minutes saved per day @ same orders → hours/year → ₺/year.
+  // Labour is the hands-on preparation time per kit (avg_prep_time). Lead time
+  // also contains the queue wait for a free operator, during which nobody is
+  // working on the kit, so it must not be priced as labour. Kits per DAY come
+  // from throughput_orders_per_day; orders_completed is the 5-day run total.
+  const basePrep = baseline.avg_prep_time || 0;
+  const kitsPerDay = baseline.throughput_orders_per_day || 0;
   const rows = Object.entries(DASH.policy).filter(([n]) => n !== 'Baseline (Actual SAP)').map(([name, p]) => {
-    const dLead = (p.avg_lead_time - baseLead);
-    const minSavedPerDay = -dLead * baseOrders;      // positive = better than baseline
+    const dPrep = (p.avg_prep_time - basePrep);
+    const minSavedPerDay = -dPrep * kitsPerDay;      // positive = better than baseline
     const hSavedPerYr = (minSavedPerDay / 60) * days;
     const trySavedPerYr = hSavedPerYr * rate;
     const paybackMonths = reslot > 0 && trySavedPerYr > 0 ? (reslot / trySavedPerYr) * 12 : Infinity;
-    return {name, dLead, hSavedPerYr, trySavedPerYr, paybackMonths};
+    return {name, dPrep, hSavedPerYr, trySavedPerYr, paybackMonths};
   });
   rows.sort((a, b) => b.trySavedPerYr - a.trySavedPerYr);
   document.getElementById('x-cost-rows').innerHTML = rows.map(r => `
     <div class="row">
       <span class="k">${r.name}</span>
       <span class="v ${r.trySavedPerYr > 0 ? 'good' : 'bad'}">
-        ${r.trySavedPerYr > 0 ? '+' : ''}${r.trySavedPerYr.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} ₺/yr
-        · payback ${isFinite(r.paybackMonths) ? r.paybackMonths.toFixed(1) + ' ay' : '—'}
+        ${r.hSavedPerYr > 0 ? '+' : ''}${r.hSavedPerYr.toFixed(0)} h/yr
+        · ${r.trySavedPerYr > 0 ? '+' : ''}${r.trySavedPerYr.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} ₺/yr
+        · payback ${isFinite(r.paybackMonths) ? r.paybackMonths.toFixed(1) + ' mo' : '—'}
       </span>
     </div>
   `).join('');
@@ -3215,81 +3071,26 @@ function renderBottleneck() {
   `;
 }
 
-async function renderReslot() {
-  // Re-slotting action plan: join the Actual-SAP and Line-aware ASSIGNMENT
-  // tables (per-material slot placements — deterministic per policy) and
-  // list the top movers by real ZWM92 pick volume whose slot changes.
-  // (Pick-count joins are useless here: CRN gives every policy the same
-  // demand, so per-material pick counts barely differ — the actionable
-  // information is WHERE the material sits, not how often it is picked.)
-  const out = document.getElementById('x-reslot-list');
-  const [sapCsv, laCsv] = await Promise.all([
-    fetchCSV(['./data/baseline_actual_sap_assignments.csv',
-              '../output/baseline_actual_sap_assignments.csv']),
-    fetchCSV(['./data/line-aware_slotting_assignments.csv',
-              '../output/line-aware_slotting_assignments.csv']),
-  ]);
-  if (!sapCsv || !laCsv) {
-    out.innerHTML = '<p style="color:var(--text-dim);font-size:10px">Assignment tables not found — run <code>python scripts/export_assignments.py</code>.</p>';
-    return;
-  }
-  const sap = Object.fromEntries(parseCSV(sapCsv).map(r => [r.material_id, r]));
-  const la = Object.fromEntries(parseCSV(laCsv).map(r => [r.material_id, r]));
-  const items = [];
-  for (const [id, srow] of Object.entries(sap)) {
-    const l = la[id];
-    if (!l) continue;
-    const picks = Number(l.zwm92_picks) || 0;
-    if (picks < 10) continue;
-    if (srow.position_id === l.position_id) continue;
-    items.push({id, picks, from: srow.position_id, to: l.position_id,
-                rtBefore: Number(srow.needs_rt), rtAfter: Number(l.needs_rt)});
-  }
-  items.sort((a, b) => b.picks - a.picks);
-  const top = items.slice(0, 20);
-  if (!top.length) {
-    out.innerHTML = '<p style="color:var(--text-dim);font-size:10px">No placement divergence between SAP and the proposed policy.</p>';
-    return;
-  }
-  const rows = top.map(x =>
-    `<tr><td style="font-family:monospace">${x.id}</td><td class="r">${x.picks.toLocaleString()}</td>` +
-    `<td style="font-family:monospace">${x.from}</td><td style="font-family:monospace">${x.to}</td>` +
-    `<td>${x.rtBefore && !x.rtAfter ? '<span class="badge ok">RT→direct</span>' : (!x.rtBefore && x.rtAfter ? '<span class="badge bad">direct→RT</span>' : '')}</td></tr>`).join('');
-  out.innerHTML = `
-    <p style="color:var(--text-dim);font-size:10px;margin:4px 0">Top-${top.length} re-slotting moves (of ${items.length.toLocaleString()} total)
-    by real ZWM92 pick volume: current SAP slot → proposed Line-aware slot. "RT→direct" = the move
-    eliminates the reach-truck dependency for that material's picks.</p>
-    <table><thead><tr><th>Material</th><th class="r">Picks/4mo</th><th>Current</th><th>Proposed</th><th></th></tr></thead>
-    <tbody>${rows}</tbody></table>`;
+function renderStress() {
+  const st = DASH.stress;
+  if (!st || !st.results) return;
+  const fmt = (v, d = 1) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '—';
+  const rows = Object.entries(st.results).map(([name, r]) => {
+    const m = r.mean || {};
+    return `<tr><td>${name}</td><td class="r">${fmt(m.avg_lead_time)}</td><td class="r">${fmt(m.avg_total_wait)}</td>` +
+           `<td class="r">${fmt((m.reach_truck_utilization || 0) * 100)}%</td><td class="r">${fmt(m.throughput_orders_per_day, 0)}</td></tr>`;
+  }).join('');
+  document.getElementById('x-stress-note').textContent =
+    `Arrival rate doubled (mean gap ${st.iat_override_min} min), ${(st.seeds || []).length} seeds × ${st.sim_days} days. Means over seeds, from scripts/stress_test.py.`;
+  document.getElementById('x-stress').innerHTML =
+    `<table><thead><tr><th>Policy</th><th class="r">Lead (min)</th><th class="r">Wait (min)</th><th class="r">RT util</th><th class="r">Kits/day</th></tr></thead>
+     <tbody>${rows}</tbody></table>`;
 }
 
-function applyStress(mode) {
-  const map = {
-    rate2x:  'config.IAT_MEAN_MIN_OVERRIDE = 2.68  # half the calendar IAT (2× rate)',
-    rtfail:  'config.NUM_REACH_TRUCKS = 6  # one RT down',
-    blackfri:'config.IAT_MEAN_MIN_OVERRIDE = 1.34  # 4× peak',
-    pandemic:'config.NUM_OPERATORS = 4; config.NUM_REACH_TRUCKS = 4  # half crew',
-  };
-  navigator.clipboard?.writeText(map[mode] || '');
-  showToast(`Stress preset copied → paste into src/config.py, rerun python -m src.main`);
-}
-document.addEventListener('click', e => {
-  const btn = e.target.closest('[data-stress]');
-  if (btn) applyStress(btn.dataset.stress);
-});
 document.getElementById('btn-cost-recalc')?.addEventListener('click', renderCostROI);
 for (const id of ['x-rate', 'x-days', 'x-reslot']) {
   document.getElementById(id)?.addEventListener('input', renderCostROI);
 }
-document.getElementById('btn-run-sim')?.addEventListener('click', () => {
-  navigator.clipboard?.writeText('python -m src.main --record-timeline');
-  showToast('Run command copied: python -m src.main --record-timeline');
-});
-document.getElementById('btn-reslot-csv')?.addEventListener('click', () => {
-  // Pull existing picks_per_material CSV instead of recomputing client-side.
-  window.open('./data/line-aware_slotting_assignments.csv', '_blank');
-});
-
 // CSV download (F12) — generic across panels
 function exportCSV(key) {
   let csv = ''; let name = key + '.csv';
@@ -3302,14 +3103,13 @@ function exportCSV(key) {
     }
     name = 'policy_compare.csv';
   } else if (key === 'sens' && DASH.sensitivity) {
-    const baseW = DASH.sensitivity.baseline.avg_walk_distance;
-    csv = 'param,low_value,low_walk,high_value,high_walk,delta_low,delta_high\n';
+    const base = DASH.sensitivity.baseline.avg_lead_time;
+    csv = 'param,low_value,low_lead_min,high_value,high_lead_min,delta_low,delta_high\n';
     for (const [param, info] of Object.entries(DASH.sensitivity.perturbations)) {
       const runs = info.runs || {};
-      const loRun = runs.low || {}, hiRun = runs.high || {};
-      const lo = (loRun.kpis || {}).avg_walk_distance ?? baseW;
-      const hi = (hiRun.kpis || {}).avg_walk_distance ?? baseW;
-      csv += [param, info.low_value, lo.toFixed(3), info.high_value, hi.toFixed(3), (lo-baseW).toFixed(3), (hi-baseW).toFixed(3)].join(',') + '\n';
+      const lo = ((runs.low || {}).kpis || {}).avg_lead_time ?? base;
+      const hi = ((runs.high || {}).kpis || {}).avg_lead_time ?? base;
+      csv += [param, info.low_value, lo.toFixed(3), info.high_value, hi.toFixed(3), (lo-base).toFixed(3), (hi-base).toFixed(3)].join(',') + '\n';
     }
     name = 'sensitivity.csv';
   }
@@ -3370,31 +3170,11 @@ document.getElementById('btn-theme').addEventListener('click', e => {
 const helpModal = document.getElementById('help-modal');
 document.getElementById('btn-help').addEventListener('click', () => helpModal.style.display = 'flex');
 document.getElementById('btn-help-close').addEventListener('click', () => helpModal.style.display = 'none');
-// Real warehouse photo dock (local-only: web/photos/ is gitignored; the
-// button appears only when at least one photo actually loads).
-(function initPhotoDock() {
-  const grid = document.getElementById('photo-grid');
-  const btn = document.getElementById('btn-photos');
-  const modal = document.getElementById('photo-modal');
-  let found = 0;
-  for (let i = 1; i <= 12; i++) {
-    const img = new Image();
-    img.src = `./photos/photo${i}.jpg`;
-    img.style.cssText = 'width:100%;border-radius:10px;display:block';
-    img.onload = () => {
-      grid.appendChild(img);
-      if (++found === 1) btn.style.display = '';
-    };
-  }
-  btn.addEventListener('click', () => modal.style.display = 'flex');
-  document.getElementById('btn-photos-close').addEventListener('click', () => modal.style.display = 'none');
-  modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
-})();
 helpModal.addEventListener('click', e => { if (e.target === helpModal) helpModal.style.display = 'none'; });
 
 // 'A' key toggles sidebar
 document.addEventListener('keydown', e => {
-  if (urlEmbed) return;  // navigation keys belong to the parent presentation
+  if (urlEmbed) return;  // navigation keys belong to the embedding page
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
   if (e.key === 'a' || e.key === 'A') {
     toggleSidebar();
@@ -3420,7 +3200,7 @@ if (typeof Chart !== 'undefined') {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-//  EXPORT API (M4 playback will use these)
+//  EXPORT API (console / embedding page)
 // ────────────────────────────────────────────────────────────────────────────
 window.SIM_V2 = {
   highlightPick,
@@ -3432,7 +3212,7 @@ window.SIM_V2 = {
   LAYOUT,
   player,
   POLICIES,
-  // presentation.html control surface
+  // control surface for an embedding page
   setGroupVisible(name, visible) {
     const map = {
       racks: rackGroup, labels: labelGroup, plan: planGroup,
@@ -3450,7 +3230,7 @@ window.SIM_V2 = {
 };
 window.player = player;  // console-debug convenience alias
 
-console.log(`sim_v2 ready. Entities: ${ENTITIES.operators.length} op, ${ENTITIES.rts.length} rt, ${ENTITIES.milkruns.length} milk, ${ENTITIES.kardex.length} kardex, ${ENTITIES.kitting.length} kit. Layout: ${LAYOUT.racks.length} racks.`);
+console.log(`sim_v2 ready. Entities: ${ENTITIES.operators.length} op, ${ENTITIES.rts.length} rt, ${ENTITIES.kardex.length} kardex, ${ENTITIES.kitting.length} kit. Layout: ${LAYOUT.racks.length} racks.`);
 </script>
 </body>
 </html>

@@ -32,7 +32,7 @@ POLICIES = [
     ('line_aware_slotting',       'Line-aware Slotting'),
 ]
 
-TABS = ['compare', 'validation', 'sensitivity', 'heatmap', 'driver', 'timing', 'data', 'defense']
+TABS = ['compare', 'validation', 'sensitivity', 'heatmap', 'data', 'defense']
 
 console_log = []   # list of {level, msg, line, context}
 issues = []        # collected issues
@@ -440,7 +440,7 @@ def run_smoke():
             'severity': 'MEDIUM',
             'what': 'Heatmap chart did not render (DASH.charts["heat"] missing)',
             'where': 'renderHeatmapChart() — heatmap tab',
-            'fix': 'Check that ./data/baseline_actual_sap_picks_per_rack.csv is served correctly'
+            'fix': 'Check that ./data/line-aware_slotting_picks_per_rack.csv is served correctly'
         })
 
     # ── Defense tab: Cost/ROI ────────────────────────────────────────────────
@@ -671,7 +671,7 @@ if __name__ == '__main__':
                 'severity': 'MEDIUM',
                 'what': 'Heatmap chart did not render (DASH.charts["heat"] missing after 2s)',
                 'where': 'renderHeatmapChart() — heatmap tab',
-                'fix': 'Check that ./data/baseline_actual_sap_picks_per_rack.csv is served'
+                'fix': 'Check that ./data/line-aware_slotting_picks_per_rack.csv is served'
             })
 
         # Defense tab
