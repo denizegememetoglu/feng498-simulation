@@ -470,9 +470,8 @@ def run_validation(
     )
     os.makedirs("output", exist_ok=True)
     route_wh.write_route_debug("output/route_debug.json", route_report)
-    for mirror in ("docs/route_debug.json",):
-        os.makedirs(os.path.dirname(mirror), exist_ok=True)
-        shutil.copyfile("output/route_debug.json", mirror)
+    os.makedirs("docs", exist_ok=True)
+    shutil.copyfile("output/route_debug.json", "docs/route_debug.json")
     if route_report["issues"]:
         print(f"  Route model: FAIL ({len(route_report['issues'])} issue(s))")
         raise SystemExit("Route model failed; see output/route_debug.json")

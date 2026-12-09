@@ -90,7 +90,11 @@ def plot_prep_time_distribution(all_kpis, output_dir="output"):
         data.append(prep_times)
         labels.append(name)
 
-    ax.boxplot(data, labels=labels, showfliers=False)
+    # Tick labels are set separately: the boxplot keyword for them was renamed
+    # in matplotlib 3.9 and the old name was removed later.
+    ax.boxplot(data, showfliers=False)
+    ax.set_xticks(range(1, len(labels) + 1))
+    ax.set_xticklabels(labels)
     ax.set_ylabel("Order Preparation Time (minutes)")
     ax.set_title("Prep Time Distribution by Policy")
     ax.tick_params(axis="x", rotation=15)
