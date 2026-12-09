@@ -346,8 +346,8 @@ def _parse_cli_args(argv=None):
 def _mirror_web_outputs():
     """Keep browser mirrors in sync with the latest output/ run.
 
-    The simulation source of truth stays in output/. web/data and docs/data are
-    static-browser mirrors only, so stale dashboard numbers do not silently beat
+    The simulation source of truth stays in output/. docs/data is a
+    static-browser mirror only, so stale dashboard numbers do not silently beat
     freshly generated KPIs.
     """
     files = [
@@ -366,12 +366,12 @@ def _mirror_web_outputs():
         "double_abc_picks_per_rack.csv",
         "travel-distance_optimized_picks_per_rack.csv",
         "line-aware_slotting_picks_per_rack.csv",
-        # X14 re-slotting table in the Defense tab joins these two.
+        # X14 re-slotting table in the viewer joins these two.
         "baseline_actual_sap_picks_per_material.csv",
         "travel-distance_optimized_picks_per_material.csv",
         "line-aware_slotting_picks_per_material.csv",
     ]
-    for base in ("web/data", "docs/data"):
+    for base in ("docs/data",):
         os.makedirs(base, exist_ok=True)
         for name in files:
             src = os.path.join("output", name)
@@ -381,11 +381,11 @@ def _mirror_web_outputs():
         name for name in os.listdir("output")
         if name.startswith("sim_timeline_") and name.endswith(".jsonl")
     ] if os.path.isdir("output") else []
-    for base in ("web/timeline", "docs/timeline"):
+    for base in ("docs/timeline",):
         os.makedirs(base, exist_ok=True)
         for name in timeline_files:
             shutil.copyfile(os.path.join("output", name), os.path.join(base, name))
-    for target in ("web/route_debug.json", "docs/route_debug.json"):
+    for target in ("docs/route_debug.json",):
         if os.path.exists("output/route_debug.json"):
             shutil.copyfile("output/route_debug.json", target)
 

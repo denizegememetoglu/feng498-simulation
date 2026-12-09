@@ -506,7 +506,7 @@ def extract(dxf_path: str = DEFAULT_DXF) -> dict:
     if not os.path.exists(dxf_path):
         raise FileNotFoundError(
             f"DXF not found at {dxf_path}. Run: "
-            f"dwg2dxf '/home/dege/Downloads/SE Manisa Ambar Rafları.dwg' "
+            f"dwg2dxf '<rack layout>.dwg' "
             f"-o {dxf_path}"
         )
     msp = _load_msp(dxf_path)
@@ -642,8 +642,7 @@ def extract(dxf_path: str = DEFAULT_DXF) -> dict:
 # Faz 1.1 — DWG ↔ SAP rack mapping
 # ----------------------------------------------------------------------
 
-# User-confirmed mapping from plan (see
-# /home/dege/.claude/plans/next-session-prompt-md-handoff-md-effervescent-snowflake.md):
+# Confirmed CAD-to-SAP rack mapping:
 # DWG has 0 rack ID labels → mapping derived from spatial sort + PDF
 # bay-count + factory-photo cross-check. R12 + V03 unmapped (U preserved
 # from existing layout because it is back-to-back + non-uniform + has a

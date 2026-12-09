@@ -469,7 +469,7 @@ def run_validation(
     )
     os.makedirs("output", exist_ok=True)
     route_wh.write_route_debug("output/route_debug.json", route_report)
-    for mirror in ("web/route_debug.json", "docs/route_debug.json"):
+    for mirror in ("docs/route_debug.json",):
         os.makedirs(os.path.dirname(mirror), exist_ok=True)
         shutil.copyfile("output/route_debug.json", mirror)
     if route_report["issues"]:

@@ -1,7 +1,7 @@
 # Layout & Modeling Assumptions
 
 > **Status (May 11, 2026 — post per-bay correction):** Rack inventory + per-bay
-> pallet widths confirmed from `data/rack-drawings/*.pdf`, May 11 WhatsApp from
+> pallet widths confirmed from `data/rack-drawings/*.pdf`, the May 11
 > site report, and SAP `özet` cross-check. Total **3 137 positions** (down from the
 > 3 203 PDF-stamp grand total because per-bay reductions are now modelled
 > explicitly via `bay_overrides` in `config/layout.json`). Top-down topology
@@ -29,7 +29,7 @@ behind those numbers.
 grand total 3 203 ("3203 PALET KAPASİTE" on U.pdf).**
 
 ✅ **Per-bay widths corrected May 11** from the site report (May 11), then
-cross-checked against the SAP `özet` sheet (every reduced bay's WhatsApp
+cross-checked against the SAP `özet` sheet (every reduced bay's reported
 width matches the max position seen in SAP). Many bays are "feeder" bays
 of width 1 or 2 instead of the default 3 — pallets per bay vary with the
 material size that lives there. Encoded as `bay_overrides` per segment in
@@ -153,7 +153,7 @@ clean 3-segment `[` bracket we modeled on May 6. Updated segmentation
 - **G ↔ J1 junction (~59.2, 10): CLOSED.** No traffic flow.
 - **U ↔ J15 junction (~59.2, 37): CLOSED.** No traffic flow.
 - Closed-junction X marks are now drawn from `closed_junctions[]` in
-  `layout.json` (renderer in `web/index.html`).
+  `layout.json` (renderer in `docs/index.html`).
 - Kit/RT sides on all 5 segments: `TBD` until May 20.
 
 ## 7. U rack — split: main run + detached U14 KÜÇÜK RF (post May-11)
@@ -262,23 +262,23 @@ elevation, physically detached from the main U1-U13 run. Updated model
 
 | Parameter | Value | Source |
 |-----------|-------|--------|
-| Operator walk speed | 50 m/min | PROJECT.md |
-| Reach truck travel speed | 100 m/min | PROJECT.md |
-| Reach truck lift time per level | 0.25 min | PROJECT.md |
-| Reach truck pick/place time | 0.5 min | PROJECT.md |
-| Operator pick time | 0.3 min | PROJECT.md |
-| Milkrun cycle | 45 min, 9 tours/day | PROJECT.md |
-| Shift length | 480 min (8 h) | PROJECT.md |
-| Reach trucks | 7 | PROJECT.md |
-| Operators | 8 | PROJECT.md |
-| Milkrun trains | 7 | PROJECT.md |
+| Operator walk speed | 50 m/min | Project brief / site parameters |
+| Reach truck travel speed | 100 m/min | Project brief / site parameters |
+| Reach truck lift time per level | 0.25 min | Project brief / site parameters |
+| Reach truck pick/place time | 0.5 min | Project brief / site parameters |
+| Operator pick time | 0.3 min | Project brief / site parameters |
+| Milkrun cycle | 45 min, 9 tours/day | Project brief / site parameters |
+| Shift length | 480 min (8 h) | Project brief / site parameters |
+| Reach trucks | 7 | Project brief / site parameters |
+| Operators | 8 | Project brief / site parameters |
+| Milkrun trains | 7 | Project brief / site parameters |
 
 **TODO May 4:** time-study these — especially RT lift time per level and operator
 walking speed in a loaded warehouse.
 
 ## 17. Kit-corridor → production-line map (May 11, partial)
 
-✅ **CAD image received May 11** (`WhatsApp Image 2026-05-11 at 11.25.39.jpeg`).
+✅ **CAD image received May 11.**
 Each kit corridor is labelled with the production line it feeds:
 
 - `KITTING (MCset-Aksesuar)`
@@ -783,7 +783,7 @@ bölüşümü tahminîdir (rack toplamları damgalarla bire bir).
 | DWG (AutoCAD) | **Fable5: tam entity envanteri + ölçüler (koridorlar!) + portallar + satır analitiği** | Layout geometrisi |
 | Fabrika fotoğrafları (9 yer) | **Fable5: harf plakaları (B/C, E/F, J/G), FORKLIFT YOLU, hat tabelaları** | Layout harf kanıtı + viewer paleti |
 | hava.zip (9 yüksek çekim, 2026-06-10) | **Foto katalog workflow'u: palet/raf detay paleti + bağımsız çapraz-doğrulama** | Viewer gerçekçiliği + face validity |
-| WhatsApp saha verisi (11 Mayıs) | bay_overrides (J12 cart, U8 offset, feeder koyları) | Pozisyon modeli |
+| Saha verisi (11 Mayıs) | bay_overrides (J12 cart, U8 offset, feeder koyları) | Pozisyon modeli |
 | mrpc sheet | MRP controller → hat adı | Hat eşleme |
 | Rack mapping/Codex geçmişi | v7'ye evrildi (Fable5 doğrulamasıyla) | Provenance zinciri |
 
@@ -797,6 +797,6 @@ Kullanılmayan veri yok; her kaynağın tezdeki rolü yukarıda izlenebilir.
 2. For each rack, update `segments[].start`, `segments[].end`, `segments[].compartments`,
    and the `rt_aisle_sides` / `kit_corridor_sides` arrays.
 3. Re-run `python -m src.main` to see new KPIs and `python -m http.server 8000`
-   then `web/index.html` for the updated 3D viz. No code changes required.
+   then `docs/index.html` for the updated 3D viz. No code changes required.
 4. Update timing parameters in `src/config.py` as needed.
 5. Strike through resolved TODOs in this file.

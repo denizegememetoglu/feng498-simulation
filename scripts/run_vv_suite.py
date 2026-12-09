@@ -653,9 +653,6 @@ def main():
         shutil.rmtree(old_dir, ignore_errors=True)
         print(f"[V&V suite] pruned {old_dir.name}/")
 
-    # Mirror viewer data to docs/ for GitHub Pages
-    subprocess.run([sys.executable, str(ROOT / "scripts" / "sync_docs.py")], check=False)
-
     # Quick summary
     ok = sum(1 for v in run_record["status"].values() if v == "ok")
     warn = sum(1 for v in run_record["status"].values() if str(v).startswith("warn"))

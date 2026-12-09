@@ -3,7 +3,7 @@
 Two renderings of the same model:
   output/sim_flowchart_simple.png   — jury-friendly overview (~8 plain-language
                                       boxes, large fonts, generous spacing); goes
-                                      in the report body / presentation.
+                                      in the report body.
   output/sim_flowchart_detailed.png — full order lifecycle with resources,
                                       decisions and sampling steps, phrased in
                                       plain language (no code identifiers);

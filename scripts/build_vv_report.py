@@ -4,7 +4,7 @@ Reads everything from output/*.json (validation, policy stats, ZWM92
 summary, timing study, sensitivity) so re-running after a pipeline change
 re-syncs the doc without manual edits.
 
-Output: /home/dege/Downloads/feng498-final-VV-report.docx
+Output: output/feng498-final-VV-report.docx
 """
 
 import json
@@ -17,7 +17,7 @@ from docx.shared import Cm, Pt, RGBColor
 
 
 OUT_DIR = "output"
-DEST = "/home/dege/Downloads/feng498-final-VV-report.docx"
+DEST = "output/feng498-final-VV-report.docx"
 FLOWCHART_PATH = "output/sim_flowchart.png"
 POLICY_CHART_PATH = "output/policy_comparison.png"
 LAYOUT_TOPDOWN_PATH = "output/layout_topdown_with_decorations.png"
@@ -141,7 +141,7 @@ def main():
         "(see CLAUDE.md). Twelve rack rows on a 4 009 × 3 686 cm floor were "
         "detected vs eleven racks (A–J, U) in layout.json — the extra row is a "
         "back-to-back pair that layout.json groups under a single ID. "
-        "Visual verification of the 3D Three.js viewer (web/index.html) against "
+        "Visual verification of the 3D Three.js viewer (docs/index.html) against "
         "the CAD drawing is the face-validity gate the supervisor requested."
     )
     dwg = _read_json("dwg_extracted.json", {}) or {}

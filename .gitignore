@@ -1,54 +1,39 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
+
+# Generated run outputs and V&V bundles (rebuilt by the pipeline)
 output/
+Reports/
 
-# Sensitive / private — do not commit
-mcp-logs.txt
-wa-logs.txt
-whatsapp_export/
-*.bak
-*.bak_*
-data/rack-drawings/
-/data/*.dwg
-docs/*.docx
-SCHNEIDER_SORULAR.md
-MEETING_NOTES_*.md
-
-# Session / agent notes — local only
-HANDOFF.md
-AGENTS.md
-CLAUDE.md
-IMPROVEMENT_BACKLOG.md
-NEXT_SESSION_PROMPT.md
-.claude/
-.agents/
-.codex/
-
-# Loose WhatsApp media / screenshots accidentally dropped at the root
+# Raw partner data, drawings and site photos: never commit
+/data/
+docs/photos/
+*.xlsx
+*.dwg
+*.dxf
+*.docx
+*.pptx
 /*.jpeg
 /*.jpg
 /*.png
 /*.heic
 /*.mp4
-/data/*.jpeg
-/data/*.jpg
 
-# Large/private SAP exports — share via WhatsApp folder instead
-/data/Malzeme*.xlsx*
-/data/zwm92/
-/data/factory-photos-*/
-
-# Time-motion video study (large, not for repo)
-/data/F400 Kit Cansu Nehir.xlsx
-/data/F400*.xlsx
-
-# Real warehouse photos — local demo only, never push
-web/photos/
-docs/photos/
-
-# Headless viewer smoke artifacts — scratch, not deliverables
-Reports/viewer_smoke*
-
-# Bilgi grafı çıktıları
+# Local notes, logs and agent/session files
+HANDOFF.md
+AGENTS.md
+CLAUDE.md
+IMPROVEMENT_BACKLOG.md
+NEXT_SESSION_PROMPT.md
+MEETING_NOTES_*.md
+*_SORULAR.md
+*-logs.txt
+*_export/
+*.bak
+*.bak_*
+.claude/
+.agents/
+.codex/
 graphify-out/

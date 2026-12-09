@@ -1,5 +1,5 @@
 """
-Headless smoke test for web/sim_v2.html using PyQt6 + QWebEngineView.
+Headless smoke test for docs/sim_v2.html using PyQt6 + QWebEngineView.
 
 Usage:
     QT_QPA_PLATFORM=offscreen python scripts/smoke_viewer.py
@@ -18,9 +18,10 @@ from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineSettings
 from PyQt6.QtCore import QUrl, QTimer
 
-OUT_DIR = '/home/dege/feng498-simulation/Reports/viewer_smoke_20260610'
+OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                       'Reports', 'viewer_smoke')
 os.makedirs(OUT_DIR, exist_ok=True)
-BASE_URL = 'http://127.0.0.1:8123/web/sim_v2.html'
+BASE_URL = 'http://127.0.0.1:8123/docs/sim_v2.html'
 
 POLICIES = [
     ('baseline_actual_sap',       'Baseline (Actual SAP)'),
@@ -224,7 +225,7 @@ def switch_policy(key, label):
             'severity': 'BLOCKER',
             'what': f'Timeline for policy [{key}] failed to load (player.loaded=false after 12s)',
             'where': f'TimelinePlayer.load("{key}")',
-            'fix': f'Check that web/timeline/sim_timeline_{key}.jsonl exists and is valid JSONL'
+            'fix': f'Check that docs/timeline/sim_timeline_{key}.jsonl exists and is valid JSONL'
         })
         return False
 

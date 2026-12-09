@@ -1,8 +1,8 @@
-"""Export web/index.html's final rendered rack layout to output/viewer_layout_v1.json.
+"""Export docs/index.html's final rendered rack layout to output/viewer_layout_v1.json.
 
-Replicates the JS logic in web/index.html:166-253 in Python so the file is
+Replicates the JS logic in docs/index.html:166-253 in Python so the file is
 reproducible from CLI and CI:
-  * VIEWER_RACK_MODEL (web/index.html:166-183) — codex_idx -> letter/role/label
+  * VIEWER_RACK_MODEL (docs/index.html:166-183) — codex_idx -> letter/role/label
   * applyPdfSmallRackFootprint (lines 190-202) — H/I clamped to 11x280cm
   * PDF_BAY_OVERRIDES (lines 207-216) + applyPdfBayOverride (218-241)
   * LEVEL_HEIGHTS_CM (lines 376-384) — per-letter beam heights
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GEOMETRY_PATH = ROOT / "output" / "dwg_codex_geometry.json"
 OUTPUT_PATH = ROOT / "output" / "viewer_layout_v1.json"
 
-# web/index.html:166-183 — authoritative idx -> letter/role/label
+# docs/index.html:166-183 — authoritative idx -> letter/role/label
 # Fable5 blind CAD re-extraction 2026-06-10 (output/fable5_layout/RAPOR.md):
 #   idx6=E / idx7=F (v6 had them swapped — F400 consumption + photo evidence),
 #   idx0=U14 KÜÇÜK RF stub, idx1=J14 SE stub, idx14=J13 KÜÇÜK RF (182cm).
@@ -41,7 +41,7 @@ VIEWER_RACK_MODEL: dict[int, dict] = {
     15: {"letter": "J",  "label": False, "role": "j-east-vertical"},
 }
 
-# web/index.html:207-216
+# docs/index.html:207-216
 PDF_BAY_OVERRIDES: dict[int, dict] = {
     5:  {"bays": 12, "anchor": "east"},   # G
     6:  {"bays": 12, "anchor": "east"},   # F
@@ -55,7 +55,7 @@ PDF_BAY_OVERRIDES: dict[int, dict] = {
                                           # toplam 14 (Fable5 2026-06-10)
 }
 
-# web/index.html:376-384
+# docs/index.html:376-384
 LEVEL_HEIGHTS_CM: dict[str, list[int]] = {
     "A": [61, 136, 206, 291, 376, 461, 546, 631, 700],
     "B": [61, 136, 206, 291, 376, 461, 546, 631, 700],
@@ -77,7 +77,7 @@ DEFAULT_BAY_PITCH_CM = 280.0
 
 
 def apply_small_footprint(row: dict) -> None:
-    """Mirror of web/index.html:190-202 applyPdfSmallRackFootprint."""
+    """Mirror of docs/index.html:190-202 applyPdfSmallRackFootprint."""
     if row["dir"] != "x":
         return
     x_end = max(row["x0"], row["x1"])
@@ -90,7 +90,7 @@ def apply_small_footprint(row: dict) -> None:
 
 
 def apply_bay_override(row: dict, spec: dict) -> None:
-    """Mirror of web/index.html:218-241 applyPdfBayOverride."""
+    """Mirror of docs/index.html:218-241 applyPdfBayOverride."""
     if spec["anchor"] == "y":
         y_start = min(row["y0"], row["y1"])
         y_end = max(row["y0"], row["y1"])
@@ -174,8 +174,8 @@ def main() -> None:
 
     payload = {
         "schema_version": "1.0",
-        "_source": "web/index.html VIEWER_RACK_MODEL + PDF_BAY_OVERRIDES applied to output/dwg_codex_geometry.json",
-        "_provenance": "scripts/export_viewer_layout.py — replicates web/index.html:166-253",
+        "_source": "docs/index.html VIEWER_RACK_MODEL + PDF_BAY_OVERRIDES applied to output/dwg_codex_geometry.json",
+        "_provenance": "scripts/export_viewer_layout.py — replicates docs/index.html:166-253",
         "_unit": "cm",
         "_axes": "codex CAD: x increases east, y increases north",
         "_rack_height_cm": geom.get("_rack_height_cm", 700),
@@ -196,11 +196,8 @@ def main() -> None:
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2, ensure_ascii=False)
-    # sim_v2.html './viewer_layout_v1.json' yolunu web/'den çözer; docs/ GH
-    # Pages aynasıdır. 2026-06-10: bayat web/ kopyası E/F'i ters gösterdi —
-    # bir daha yaşanmasın diye export her üç kopyayı da yazar.
-    for mirror in (ROOT / "web" / "viewer_layout_v1.json",
-                   ROOT / "docs" / "viewer_layout_v1.json"):
+    # sim_v2.html resolves './viewer_layout_v1.json' relative to docs/.
+    for mirror in (ROOT / "docs" / "viewer_layout_v1.json",):
         with open(mirror, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, indent=2, ensure_ascii=False)
         print(f"Mirrored -> {mirror}")

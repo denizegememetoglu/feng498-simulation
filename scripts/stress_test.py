@@ -2,7 +2,7 @@
 
 Runs both policies at IAT_MEAN_MIN_OVERRIDE=2.68 (≈2x arrival rate),
 3 seeds x 3 days, WITHOUT touching the main outputs. Writes
-output/stress_test.json and prints a summary — the defense answer to
+output/stress_test.json and prints a summary — testing
 'is the Line-aware win an artifact of the calibrated arrival rate?'
 """
 

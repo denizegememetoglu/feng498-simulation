@@ -37,7 +37,7 @@ EXPECTED_RACK_CAPACITIES = {
     "A": 297, "B": 288, "C": 297, "D": 300, "E": 294, "F": 303, "G": 288,
     "H": 240, "I": 252, "J": 381, "U": 263,
 }
-PDF_BAYS_EXPECTED = {  # web/index.html PDF_BAY_OVERRIDES + small clamp
+PDF_BAYS_EXPECTED = {  # docs/index.html PDF_BAY_OVERRIDES + small clamp
     "A": 11, "B": 11, "C": 12, "D": 12, "E": 12, "F": 12, "G": 12,
     "H": 11, "I": 11, "J": None, "U": 14,
 }
@@ -283,8 +283,8 @@ def q7_validation() -> dict:
 def q8_visual() -> dict:
     return {"id": "Q8", "title": "Visual sanity (top-down vs hand sketch)",
             "status": "WARN",
-            "detail": "manual review required — open http://localhost:8000/web/?view=top "
-                      "and compare against /home/dege/Downloads/WhatsApp Image 2026-05-06 at 15.39.54.jpeg"}
+            "detail": "manual review required — open http://localhost:8000/docs/?view=top "
+                      "and compare against the CAD floor plan"}
 
 
 # ─── Q9 ─────────────────────────────────────────────────────────────────────

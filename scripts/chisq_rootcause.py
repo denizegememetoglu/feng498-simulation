@@ -1,7 +1,7 @@
 """
 Root-cause analysis of chi-square per-rack mismatch.
 Answers Q1-Q5 with computed numbers.
-Run: /home/dege/feng498-simulation/.venv/bin/python scripts/chisq_rootcause.py
+Run: python scripts/chisq_rootcause.py
 """
 
 import json

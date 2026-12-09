@@ -1,6 +1,6 @@
 """Single-binary launcher entry point (M7).
 
-Serves `web/sim_v2.html` over a local HTTP thread and opens it in a PyWebView
+Serves `docs/sim_v2.html` over a local HTTP thread and opens it in a PyWebView
 native window. Falls back to the system browser when PyWebView is not
 available, so the script remains useful in dev without extra dependencies.
 
@@ -105,7 +105,7 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--no-window", action="store_true",
                     help="Just serve; do not open a window or browser.")
-    ap.add_argument("--page", default="web/sim_v2.html",
+    ap.add_argument("--page", default="docs/sim_v2.html",
                     help="Initial page (relative to repo root).")
     ap.add_argument("--allow-browser-fallback", action="store_true",
                     help="If the native Qt window fails, open the system "
